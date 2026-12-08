@@ -1,5 +1,5 @@
 /* =========================================================
-   PULSO — Fuerza & Danza
+   GYM FORCES — Fuerza & Danza
    Paleta: negros + azules profundos + azul eléctrico
    ========================================================= */
 :root{
@@ -514,3 +514,30 @@ section{position:relative}
   html:not(.force-motion) .reveal__frame .ph{transform:none}
   html:not(.force-motion) .reveal__l{transform:none!important}
 }
+
+/* ---------- Zona de socios (landing) ---------- */
+.members{padding-bottom:40px}
+.members__grid{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(28px,5vw,80px);padding:0 var(--pad);align-items:center}
+.members__mock{border-radius:26px;padding:18px;background:linear-gradient(170deg,var(--navy),var(--bg-2));box-shadow:inset 0 0 0 1px var(--line),0 40px 100px -40px rgba(47,91,255,.6);display:grid;gap:12px;transform:perspective(1400px) rotateY(8deg) rotateX(4deg)}
+.mock__bar{display:flex;gap:6px}.mock__bar span{width:9px;height:9px;border-radius:50%;background:rgba(169,196,255,.25)}
+.mock__status{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:linear-gradient(90deg,rgba(91,227,154,.12),transparent)}
+.mock__status i{width:30px;height:30px;border-radius:50%;background:rgba(91,227,154,.25);flex:none}
+.mock__status b{display:block;font-size:14px}.mock__status small{color:var(--muted);font-size:12px}
+.mock__week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.mock__week div{padding:8px 6px;border-radius:10px;background:var(--bg-2);box-shadow:inset 0 0 0 1px var(--line);display:grid;gap:2px;min-width:0}
+.mock__week div.on{background:var(--navy-2);box-shadow:inset 0 0 0 1.5px var(--blue-2)}
+.mock__week small{font-size:9px;letter-spacing:.12em;color:var(--muted)}
+.mock__week b{font-family:var(--f-display);font-weight:400;font-size:18px;line-height:1}
+.mock__week em{font-family:var(--f-body);font-style:normal;font-size:10px;color:var(--ice);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mock__week em.r{color:var(--muted)}
+.mock__ex{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:8px;border-radius:12px;background:var(--bg-2)}
+.mock__ex .ph{width:48px;height:48px;border-radius:10px}
+.mock__ex b{display:block;font-size:14px}.mock__ex small{font-size:12px;color:var(--muted)}
+.mock__ex span{font-family:var(--f-display);font-size:16px;color:var(--ice)}
+.members__list{display:grid;gap:4px}
+.members__list li{display:grid;grid-template-columns:56px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
+.members__list span{font-family:var(--f-serif);font-style:italic;font-size:26px;color:var(--ice)}
+.members__list h3{font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:clamp(24px,2.4vw,34px);line-height:1}
+.members__list p{color:var(--muted);margin-top:6px;max-width:420px}
+.members__cta{display:flex;gap:12px;flex-wrap:wrap;padding:40px var(--pad) 0}
+@media (max-width:900px){.members__grid{grid-template-columns:1fr}.members__mock{transform:none}.nav__account{display:none}}

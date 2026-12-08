@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PULSO — Fuerza & Danza · Lima</title>
-  <meta name="description" content="PULSO es un estudio de entrenamiento y danza en Lima. Fuerza, funcional, salsa, urbano y contemporáneo bajo un mismo techo. Tu primera clase es gratis." />
+  <title>GYM FORCES — Fuerza & Danza · Lima</title>
+  <meta name="description" content="Gym Forces es un gimnasio de entrenamiento y danza en Lima. Fuerza, funcional, salsa, urbano y contemporáneo bajo un mismo techo. Tu primera clase es gratis." />
   <meta name="theme-color" content="#05070C" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
 
@@ -17,7 +17,7 @@
   <div class="loader" id="loader" aria-hidden="true">
     <div class="loader__inner">
       <div class="loader__word">
-        <span>P</span><span>U</span><span>L</span><span>S</span><span>O</span>
+        <span>F</span><span>O</span><span>R</span><span>C</span><span>E</span><span>S</span>
       </div>
       <div class="loader__bar"><i></i></div>
       <div class="loader__count"><span id="loaderCount">0</span>%</div>
@@ -33,15 +33,15 @@
     <span class="curtain__num" id="curtainNum">01</span>
     <span class="curtain__title" id="curtainTitle">Inicio</span>
   </div>
-  <div class="pager" id="pager" aria-live="polite"><b id="pagerNow">01</b><span>/ 08</span><em id="pagerName">Inicio</em></div>
+  <div class="pager" id="pager" aria-live="polite"><b id="pagerNow">01</b><span id="pagerTotal">/ 08</span><em id="pagerName">Inicio</em></div>
 
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
-    <a href="#inicio" class="nav__logo" aria-label="PULSO inicio">
+    <a href="#inicio" class="nav__logo" aria-label="Gym Forces inicio">
       <svg viewBox="0 0 40 40" class="nav__mark" aria-hidden="true">
         <path d="M2 20h8l4-12 6 24 5-16 3 4h10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <span>PULSO</span>
+      <span>GYM FORCES</span>
     </a>
     <nav class="nav__links" aria-label="Principal">
       <a href="#mundos" data-link="mundos" data-hover>Mundos</a>
@@ -50,8 +50,10 @@
       <a href="#horario" data-link="horario" data-hover>Horario</a>
       <a href="#testimonios" data-link="testimonios" data-hover>Testimonios</a>
       <a href="#planes" data-link="planes" data-hover>Planes</a>
+      <a href="#socios" data-link="socios" data-hover>Socios</a>
       <a href="#contacto" data-link="contacto" data-hover>Contacto</a>
     </nav>
+    <a href="cuenta.html" class="btn btn--small btn--ghost magnetic nav__account" data-hover><span>Mi cuenta</span></a>
     <a href="#contacto" class="btn btn--small magnetic" data-hover><span>Clase gratis</span></a>
     <button class="nav__burger" id="burger" aria-label="Abrir menú" aria-expanded="false"><i></i><i></i></button>
   </header>
@@ -65,8 +67,10 @@
       <a href="#horario" data-link="horario">Horario</a>
       <a href="#testimonios" data-link="testimonios">Testimonios</a>
       <a href="#planes" data-link="planes">Planes</a>
+      <a href="#socios" data-link="socios">Socios</a>
       <a href="#contacto" data-link="contacto">Contacto</a>
     </nav>
+    <a href="cuenta.html" class="btn" style="margin-top:28px;align-self:flex-start"><span>Mi cuenta</span></a>
     <p class="menu__foot">Av. Ejemplo 123 · Lima<br/>Lun–Sáb · 6:00–22:00</p>
   </div>
 
@@ -132,7 +136,7 @@
       </p>
       <div class="manifesto__sign">
         <div class="ph ph--round" data-label="Foto fundador/a"></div>
-        <div><strong>Nombre del fundador/a</strong><span>Head coach &amp; fundador/a de PULSO</span></div>
+        <div><strong>Nombre del fundador/a</strong><span>Head coach &amp; fundador/a de Gym Forces</span></div>
       </div>
     </section>
 
@@ -142,7 +146,7 @@
     <!-- ============ DOS MUNDOS ============ -->
     <section class="worlds" id="mundos">
       <div class="section-head">
-        <p class="eyebrow">(02) — Dos mundos, un mismo pulso</p>
+        <p class="eyebrow">(02) — Dos mundos, una misma fuerza</p>
         <h2 class="h2" data-split>Elige tu energía.<br/><em>O quédate con las dos.</em></h2>
       </div>
 
@@ -204,12 +208,12 @@
 
     </div>
 
-    <div class="view" data-view="nosotros" data-title="Por qué PULSO">
+    <div class="view" data-view="nosotros" data-title="Por qué Forces">
     <!-- ============ VENTAJAS ============ -->
     <section class="benefits">
       <div class="section-head section-head--row">
         <div>
-          <p class="eyebrow">(04) — Por qué PULSO</p>
+          <p class="eyebrow">(04) — Por qué Gym Forces</p>
           <h2 class="h2" data-split>Resultados que <em>se sienten</em><br/>y se ven.</h2>
         </div>
         <p class="section-head__aside">Grupos pequeños, coaches que conocen tu nombre y un plan que se adapta a ti, no al revés.</p>
@@ -382,7 +386,7 @@
         </article>
         <article class="plan plan--featured" data-tilt>
           <span class="plan__badge">Más elegido</span>
-          <h3>Pulso Total</h3>
+          <h3>Forces Total</h3>
           <p class="plan__desc">Lo mejor de los dos mundos. Entrena y baila sin límites.</p>
           <p class="plan__price"><small>S/</small>189<span>/mes</span></p>
           <ul><li>Todo el plan Fuerza</li><li>Todas las clases de danza</li><li>Re-evaluación mensual</li><li>Acceso a showcases y eventos</li></ul>
@@ -407,7 +411,7 @@
       <div class="gallery__row gallery__row--b">
         <div class="ph" data-label="Galería 6"></div><div class="ph" data-label="Galería 7"></div><div class="ph" data-label="Galería 8"></div><div class="ph" data-label="Galería 9"></div><div class="ph" data-label="Galería 10"></div>
       </div>
-      <p class="gallery__tag">@pulso.lima</p>
+      <p class="gallery__tag">@gymforces</p>
     </section>
 
     <!-- ============ CTA ============ -->
@@ -422,16 +426,51 @@
 
     </div>
 
+    <div class="view" data-view="socios" data-title="Zona de socios">
+    <!-- ============ ZONA DE SOCIOS ============ -->
+    <section class="members">
+      <div class="section-head section-head--row">
+        <div>
+          <p class="eyebrow">(10) — Zona de socios</p>
+          <h2 class="h2" data-split>Tu semana,<br/><em>en tu bolsillo.</em></h2>
+        </div>
+        <p class="section-head__aside">Crea tu cuenta y tu entrenador te arma la semana: rutina de cada día con fotos de cada ejercicio, recomendaciones de alimentación y aviso antes de que venza tu plan.</p>
+      </div>
+      <div class="members__grid">
+        <div class="members__mock" aria-hidden="true">
+          <div class="mock__bar"><span></span><span></span><span></span></div>
+          <div class="mock__status"><i></i><div><b>Plan Gym mensual activo</b><small>Vence el 7 de enero · quedan 21 días</small></div></div>
+          <div class="mock__week">
+            <div><small>LUN</small><b>8</b><em>Pierna A</em></div><div class="on"><small>MAR</small><b>9</b><em>Empuje</em></div><div><small>MIÉ</small><b>10</b><em class="r">Descanso</em></div><div><small>JUE</small><b>11</b><em>Tracción</em></div><div><small>VIE</small><b>12</b><em>Full body</em></div><div><small>SÁB</small><b>13</b><em class="r">Libre</em></div><div><small>DOM</small><b>14</b><em class="r">—</em></div>
+          </div>
+          <div class="mock__ex"><div class="ph" data-label=""></div><div><b>Press de banca</b><small>Pecho</small></div><span>4 × 8</span></div>
+          <div class="mock__ex"><div class="ph" data-label=""></div><div><b>Press militar</b><small>Hombros</small></div><span>3 × 10</span></div>
+          <div class="mock__ex"><div class="ph" data-label=""></div><div><b>Fondos de tríceps</b><small>Brazos</small></div><span>3 × 12</span></div>
+        </div>
+        <ul class="members__list">
+          <li><span>01</span><div><h3>Mi semana</h3><p>Cada día ves la rutina que te asignó tu entrenador, con fotos, series y repeticiones.</p></div></li>
+          <li><span>02</span><div><h3>Alimentación</h3><p>Desayuno, almuerzo y cena recomendados para cada día, según tu objetivo.</p></div></li>
+          <li><span>03</span><div><h3>Biblioteca de ejercicios</h3><p>Todos los ejercicios y rutinas del gym explicados, para que entrenes con buena técnica.</p></div></li>
+          <li><span>04</span><div><h3>Aviso de vencimiento</h3><p>Te avisamos antes de que venza tu plan para que no pierdas el ritmo.</p></div></li>
+        </ul>
+      </div>
+      <div class="members__cta">
+        <a href="cuenta.html#registro" class="btn magnetic" data-hover><span>Crear mi cuenta</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="cuenta.html" class="btn btn--ghost magnetic" data-hover><span>Ya tengo cuenta</span></a>
+      </div>
+    </section>
+    </div>
+
     <div class="view" data-view="contacto" data-title="Contacto">
     <!-- ============ CONTACTO ============ -->
     <section class="contact" id="contacto">
       <div class="contact__info">
-        <p class="eyebrow">(10) — Contacto</p>
+        <p class="eyebrow">(11) — Contacto</p>
         <h2 class="h2" data-split>Hablemos.<br/><em>Te esperamos.</em></h2>
         <ul class="contact__list">
           <li><span>Dirección</span><a href="#" data-hover>Av. Ejemplo 123, Lima</a></li>
           <li><span>WhatsApp</span><a href="https://wa.me/51999999999" target="_blank" rel="noopener" data-hover>+51 999 999 999</a></li>
-          <li><span>Correo</span><a href="mailto:hola@pulso.pe" data-hover>hola@pulso.pe</a></li>
+          <li><span>Correo</span><a href="mailto:hola@gymforces.pe" data-hover>hola@gymforces.pe</a></li>
           <li><span>Horario</span><p>Lun–Vie 6:00–22:00<br/>Sáb 8:00–14:00</p></li>
         </ul>
         <div class="ph ph--map" data-label="Mapa Google Maps (iframe)"></div>
@@ -478,10 +517,10 @@
       <a href="#inicio" class="footer__up" data-hover>Ir al inicio ↑</a>
     </div>
     <div class="footer__word" aria-hidden="true">
-      <span>P</span><span>U</span><span>L</span><span>S</span><span>O</span>
+      <span>F</span><span>O</span><span>R</span><span>C</span><span>E</span><span>S</span>
     </div>
     <div class="footer__bottom">
-      <span>© 2026 PULSO Estudio. Todos los derechos reservados.</span>
+      <span>© 2026 Gym Forces. Todos los derechos reservados.</span>
       <span>Diseño web — Demo de presentación</span>
     </div>
   </footer>
@@ -493,6 +532,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="main.js"></script>
+  <script src="main.js?v=3"></script>
 </body>
 </html>

@@ -1,0 +1,242 @@
+/* =========================================================
+   GYM FORCES — capa de datos
+   Misma interfaz con dos "motores":
+   - DEMO: localStorage (sin servidor; para presentar)
+   - SUPABASE: base de datos real (cuando config.js tiene las claves)
+   ========================================================= */
+(() => {
+  const cfg = window.GF_CONFIG || {};
+  const useSupabase = !!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
+
+  /* ---------- Utilidades ---------- */
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + Math.random().toString(16).slice(2));
+
+  /* ---------- Fechas (hora local de Lima) ---------- */
+  const pad = n => String(n).padStart(2, '0');
+  const D = {
+    iso: d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+    parse: s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); },
+    today: () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; },
+    add: (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; },
+    diff: (a, b) => Math.round((a - b) / 86400000), // días de b a a
+    weekday: d => ((d.getDay() + 6) % 7) + 1,        // lunes = 1 ... domingo = 7
+    monday: d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - (((x.getDay() + 6) % 7))); return x; },
+    fmt: (d, opts = { day: 'numeric', month: 'short' }) => (typeof d === 'string' ? D.parse(d) : d).toLocaleDateString('es-PE', opts),
+    fmtLong: d => D.fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }),
+  };
+  const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+  const COMIDAS = [['desayuno', 'Desayuno'], ['media_manana', 'Media mañana'], ['almuerzo', 'Almuerzo'], ['cena', 'Cena']];
+
+  /* ---------- Estado del socio (se calcula al momento) ---------- */
+  const estadoDe = (p) => {
+    if (!p) return { key: 'pendiente', label: 'Pendiente', dias: null };
+    if (p.estado === 'suspendido') return { key: 'suspendido', label: 'Suspendido', dias: null };
+    if (p.estado !== 'activo' || !p.fecha_vencimiento) return { key: 'pendiente', label: 'Pendiente', dias: null };
+    const dias = D.diff(D.parse(p.fecha_vencimiento), D.today());
+    if (dias < 0) return { key: 'vencido', label: 'Vencido', dias };
+    if (dias <= (cfg.avisoDias ?? 5)) return { key: 'por_vencer', label: dias === 0 ? 'Vence hoy' : `Vence en ${dias} d`, dias };
+    return { key: 'activo', label: 'Activo', dias };
+  };
+  const AREAS = { gym: 'Gym', danza: 'Danza', ambos: 'Gym + Danza' };
+
+  /* ---------- WhatsApp (envío manual: abre WhatsApp con el texto listo) ---------- */
+  const waNumber = tel => { let n = String(tel || '').replace(/\D/g, ''); if (n.length === 9) n = '51' + n; return n; };
+  const waLink = (tel, text) => `https://wa.me/${waNumber(tel)}${text ? '?text=' + encodeURIComponent(text) : ''}`;
+  const pageUrl = file => new URL(file, location.href).href.split('#')[0].split('?')[0];
+
+  /* =========================================================
+     MOTOR DEMO (localStorage)
+     ========================================================= */
+  const KEY = 'gymforces_demo_v1';
+  const seed = () => {
+    const t = D.today();
+    const ex = (nombre, grupo, area, descripcion) => ({ id: uid(), nombre, grupo, area, descripcion, imagen_url: '', created_at: new Date().toISOString() });
+    const ejercicios = [
+      ex('Sentadilla con barra', 'Piernas', 'gym', 'Pies al ancho de hombros, espalda neutra. Baja controlado hasta que la cadera pase la rodilla y sube empujando el piso.'),
+      ex('Peso muerto', 'Espalda baja', 'gym', 'Barra pegada a las piernas, abdomen firme. Empuja con las piernas y extiende la cadera al final.'),
+      ex('Press de banca', 'Pecho', 'gym', 'Escápulas juntas, barra baja a la parte media del pecho y sube en línea recta.'),
+      ex('Remo con barra', 'Espalda', 'gym', 'Torso inclinado a 45°, lleva la barra al ombligo apretando la espalda.'),
+      ex('Press militar', 'Hombros', 'gym', 'De pie, glúteos y abdomen firmes. Empuja la barra por encima de la cabeza.'),
+      ex('Dominadas', 'Espalda', 'gym', 'Agarre prono, sube hasta que la barbilla pase la barra. Usa banda si lo necesitas.'),
+      ex('Zancadas', 'Piernas', 'gym', 'Paso largo, ambas rodillas a 90°. Alterna piernas.'),
+      ex('Hip thrust', 'Glúteos', 'gym', 'Espalda apoyada en banco, empuja la cadera hacia arriba y aprieta glúteos arriba.'),
+      ex('Curl de bíceps', 'Brazos', 'gym', 'Codos pegados al cuerpo, sube sin balancearte.'),
+      ex('Fondos de tríceps', 'Brazos', 'gym', 'En banco o paralelas, baja hasta 90° de codo y sube.'),
+      ex('Plancha', 'Core', 'gym', 'Antebrazos en el piso, cuerpo en línea recta. Mantén el tiempo indicado.'),
+      ex('Burpees', 'Cardio', 'gym', 'Sentadilla, plancha, flexión, salto. Ritmo constante.'),
+      ex('Paso básico de salsa', 'Salsa', 'danza', 'Tiempos 1-2-3, 5-6-7. Peso en la parte delantera del pie.'),
+      ex('Giro derecho', 'Salsa', 'danza', 'Prepara en el 5, gira en 6-7 con la mirada fija (spotting).'),
+      ex('Isolations de torso', 'Urbano', 'danza', 'Mueve solo el pecho adelante, atrás y a los lados, manteniendo la cadera quieta.'),
+      ex('Groove básico (bounce)', 'Urbano', 'danza', 'Rebote en rodillas al ritmo de la música, hombros relajados.'),
+    ];
+    const byName = n => ejercicios.find(e => e.nombre === n).id;
+    const it = (n, series, reps, descanso, nota = '') => ({ ejercicio_id: byName(n), series, reps, descanso, nota });
+    const rutinas = [
+      { id: uid(), nombre: 'Pierna A', area: 'gym', descripcion: 'Fuerza de tren inferior.', items: [it('Sentadilla con barra', 4, '8-10', '90 s'), it('Zancadas', 3, '10 c/pierna', '60 s'), it('Hip thrust', 3, '12', '60 s'), it('Plancha', 3, '40 s', '30 s')] },
+      { id: uid(), nombre: 'Empuje: pecho, hombro y tríceps', area: 'gym', descripcion: 'Día de empuje.', items: [it('Press de banca', 4, '8', '90 s'), it('Press militar', 3, '10', '75 s'), it('Fondos de tríceps', 3, '12', '60 s')] },
+      { id: uid(), nombre: 'Tracción: espalda y bíceps', area: 'gym', descripcion: 'Día de tirón.', items: [it('Dominadas', 4, '6-8', '90 s'), it('Remo con barra', 4, '10', '75 s'), it('Curl de bíceps', 3, '12', '60 s')] },
+      { id: uid(), nombre: 'Full body principiante', area: 'gym', descripcion: 'Para las primeras semanas.', items: [it('Sentadilla con barra', 3, '10', '90 s', 'Peso ligero, técnica primero'), it('Press de banca', 3, '10', '90 s'), it('Remo con barra', 3, '10', '75 s'), it('Burpees', 3, '10', '45 s')] },
+      { id: uid(), nombre: 'Técnica de salsa', area: 'danza', descripcion: 'Práctica en casa, 20 minutos.', items: [it('Paso básico de salsa', 3, '2 min', '30 s'), it('Giro derecho', 4, '8 giros', '30 s', 'Frente al espejo')] },
+      { id: uid(), nombre: 'Urbano: base', area: 'danza', descripcion: 'Control y groove.', items: [it('Groove básico (bounce)', 3, '1 canción', '30 s'), it('Isolations de torso', 3, '1 min', '30 s')] },
+    ];
+    const planes = [
+      { id: uid(), nombre: 'Gym mensual', area: 'gym', dias: 30, precio: 129 },
+      { id: uid(), nombre: 'Danza mensual', area: 'danza', dias: 30, precio: 139 },
+      { id: uid(), nombre: 'Full (gym + danza) mensual', area: 'ambos', dias: 30, precio: 189 },
+      { id: uid(), nombre: 'Gym trimestral', area: 'gym', dias: 90, precio: 349 },
+    ];
+    const prof = (nombre, email, telefono, area, estado, planIdx, inicioOffset) => {
+      const p = { id: uid(), nombre, email, telefono, area, rol: 'socio', estado, plan_id: null, fecha_inicio: null, fecha_vencimiento: null, nota_pago: '', created_at: D.add(t, -40).toISOString() };
+      if (planIdx != null) { const pl = planes[planIdx]; const ini = D.add(t, inicioOffset); p.plan_id = pl.id; p.fecha_inicio = D.iso(ini); p.fecha_vencimiento = D.iso(D.add(ini, pl.dias - 1)); p.nota_pago = 'Yape'; }
+      return p;
+    };
+    const admin = { id: uid(), nombre: 'Administrador Gym Forces', email: 'admin@demo', telefono: cfg.whatsappGym, area: 'ambos', rol: 'admin', estado: 'activo', created_at: new Date().toISOString() };
+    const demoSocio = prof('Socio Demo', 'socio@demo', '999111222', 'gym', 'activo', 0, -8);
+    const profiles = [admin, demoSocio,
+      prof('Camila Rojas', 'camila@demo', '987654321', 'ambos', 'activo', 2, -10),
+      prof('Diego Martínez', 'diego@demo', '912345678', 'gym', 'activo', 0, -27),
+      prof('Lucía Paredes', 'lucia@demo', '956789123', 'danza', 'activo', 1, -32),
+      prof('Andrés Torres', 'andres@demo', '934567812', 'gym', 'pendiente', null),
+      prof('Valeria Quispe', 'valeria@demo', '945612378', 'danza', 'pendiente', null),
+    ];
+    const r = n => rutinas.find(x => x.nombre === n).id;
+    const comida = (desayuno, media_manana, almuerzo, cena) => ({ desayuno, media_manana, almuerzo, cena });
+    const c1 = comida('Avena con plátano y 2 huevos', 'Yogur natural con fruta', 'Pollo a la plancha, quinua y ensalada', 'Pescado al vapor con verduras');
+    const c2 = comida('Pan integral con palta y huevo', 'Un puñado de maní', 'Lentejas con arroz y ensalada', 'Tortilla de verduras');
+    const semana = {
+      1: { rutina_id: r('Pierna A'), nota: 'Sube 2.5 kg en la sentadilla si la semana pasada te salió fácil.', comidas: c1 },
+      2: { rutina_id: r('Empuje: pecho, hombro y tríceps'), nota: '', comidas: c2 },
+      3: { rutina_id: '', nota: 'Descanso activo: camina 30 minutos.', comidas: c1 },
+      4: { rutina_id: r('Tracción: espalda y bíceps'), nota: '', comidas: c2 },
+      5: { rutina_id: r('Full body principiante'), nota: '', comidas: c1 },
+      6: { rutina_id: '', nota: '', comidas: c2 },
+      7: { rutina_id: '', nota: '', comidas: comida('', '', 'Día libre: come con moderación', '') },
+    };
+    const semanas = [{ id: uid(), socio_id: demoSocio.id, semana_inicio: D.iso(D.monday(t)), dias: semana, nota: '¡Buena semana! Prioriza dormir 7–8 horas.' }];
+    return { profiles, planes, ejercicios, rutinas, semanas, sessionId: null };
+  };
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } };
+  let db = load(); if (!db) { db = seed(); localStorage.setItem(KEY, JSON.stringify(db)); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { alert('El navegador no tiene espacio para guardar más (modo demo). Usa imágenes más livianas.'); throw e; } };
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const upsert = (list, item) => { if (!item.id) item.id = uid(); const i = list.findIndex(x => x.id === item.id); if (i >= 0) list[i] = { ...list[i], ...item }; else list.push(item); save(); return clone(item); };
+  const del = (list, id) => { const i = list.findIndex(x => x.id === id); if (i >= 0) list.splice(i, 1); save(); };
+  const requireAdmin = () => { const me = db.profiles.find(p => p.id === db.sessionId); if (!me || me.rol !== 'admin') throw new Error('Solo el administrador puede hacer esto.'); };
+
+  const demo = {
+    auth: {
+      async session() { const p = db.profiles.find(x => x.id === db.sessionId); return p ? { profile: clone(p) } : null; },
+      async signIn(email, password) {
+        const p = db.profiles.find(x => x.email.toLowerCase() === String(email).trim().toLowerCase());
+        if (!p) throw new Error('No existe una cuenta con ese correo (modo demo).');
+        db.sessionId = p.id; save(); return { profile: clone(p) };
+      },
+      async demoLogin(rol) { const p = db.profiles.find(x => rol === 'admin' ? x.rol === 'admin' : x.email === 'socio@demo'); db.sessionId = p.id; save(); },
+      async signUp({ nombre, telefono, email, password, area }) {
+        if (db.profiles.some(x => x.email.toLowerCase() === email.toLowerCase())) throw new Error('Ya existe una cuenta con ese correo.');
+        const p = { id: uid(), nombre, telefono, email, area, rol: 'socio', estado: 'pendiente', plan_id: null, fecha_inicio: null, fecha_vencimiento: null, nota_pago: '', created_at: new Date().toISOString() };
+        db.profiles.push(p); db.sessionId = p.id; save(); return { needsConfirm: false };
+      },
+      async signOut() { db.sessionId = null; save(); },
+      async resetPassword() { throw new Error('En modo demo no hay correos. Al conectar Supabase se envía un enlace para cambiar la contraseña.'); },
+    },
+    catalog: {
+      async ejercicios() { return clone(db.ejercicios).sort((a, b) => a.nombre.localeCompare(b.nombre)); },
+      async saveEjercicio(e) { requireAdmin(); return upsert(db.ejercicios, e); },
+      async deleteEjercicio(id) { requireAdmin(); del(db.ejercicios, id); },
+      async uploadImagen(file) {
+        // En demo la imagen se reduce y se guarda dentro del navegador
+        return await new Promise((res, rej) => {
+          const img = new Image(), rd = new FileReader();
+          rd.onload = () => { img.src = rd.result; }; rd.onerror = rej;
+          img.onload = () => { const s = Math.min(1, 640 / img.width); const c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .75)); };
+          rd.readAsDataURL(file);
+        });
+      },
+      async rutinas() { return clone(db.rutinas).sort((a, b) => a.nombre.localeCompare(b.nombre)); },
+      async saveRutina(r) { requireAdmin(); return upsert(db.rutinas, r); },
+      async deleteRutina(id) { requireAdmin(); del(db.rutinas, id); },
+      async planes() { return clone(db.planes); },
+      async savePlan(p) { requireAdmin(); return upsert(db.planes, p); },
+      async deletePlan(id) { requireAdmin(); del(db.planes, id); },
+    },
+    socios: {
+      async list() { requireAdmin(); return clone(db.profiles.filter(p => p.rol === 'socio')).sort((a, b) => b.created_at.localeCompare(a.created_at)); },
+      async update(id, patch) { requireAdmin(); const p = db.profiles.find(x => x.id === id); Object.assign(p, patch); save(); return clone(p); },
+      async remove(id) { requireAdmin(); del(db.profiles, id); db.semanas = db.semanas.filter(s => s.socio_id !== id); save(); },
+    },
+    semanas: {
+      async get(socioId, inicio) { const s = db.semanas.find(x => x.socio_id === socioId && x.semana_inicio === inicio); return s ? clone(s) : null; },
+      async save(socioId, inicio, data) {
+        requireAdmin();
+        const s = db.semanas.find(x => x.socio_id === socioId && x.semana_inicio === inicio);
+        if (s) Object.assign(s, data); else db.semanas.push({ id: uid(), socio_id: socioId, semana_inicio: inicio, ...data });
+        save();
+      },
+    },
+    reset() { localStorage.removeItem(KEY); },
+  };
+
+  /* =========================================================
+     MOTOR SUPABASE (base de datos real)
+     ========================================================= */
+  let supa = null;
+  const sb = !useSupabase ? null : (() => {
+    supa = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+    const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+    const profileOf = async uid => ok(await supa.from('profiles').select('*').eq('id', uid).maybeSingle());
+    const upsertRow = async (table, row) => { const r = { ...row }; if (!r.id) delete r.id; return ok(await supa.from(table).upsert(r).select().single()); };
+    return {
+      auth: {
+        async session() { const { data } = await supa.auth.getSession(); const u = data.session?.user; if (!u) return null; return { profile: await profileOf(u.id) }; },
+        async signIn(email, password) {
+          const { data, error } = await supa.auth.signInWithPassword({ email, password });
+          if (error) throw new Error(error.message === 'Invalid login credentials' ? 'Correo o contraseña incorrectos.' : error.message);
+          return { profile: await profileOf(data.user.id) };
+        },
+        async signUp({ nombre, telefono, email, password, area }) {
+          const { data, error } = await supa.auth.signUp({ email, password, options: { data: { nombre, telefono, area }, emailRedirectTo: pageUrl('cuenta.html') } });
+          if (error) throw new Error(error.message);
+          return { needsConfirm: !data.session };
+        },
+        async signOut() { await supa.auth.signOut(); },
+        async resetPassword(email) { ok(await supa.auth.resetPasswordForEmail(email, { redirectTo: pageUrl('cuenta.html') })); },
+        async updatePassword(pw) { ok(await supa.auth.updateUser({ password: pw })); },
+        onRecovery(cb) { supa.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') cb(); }); },
+      },
+      catalog: {
+        async ejercicios() { return ok(await supa.from('ejercicios').select('*').order('nombre')); },
+        saveEjercicio: e => upsertRow('ejercicios', e),
+        async deleteEjercicio(id) { ok(await supa.from('ejercicios').delete().eq('id', id)); },
+        async uploadImagen(file) {
+          const path = `${uid()}-${file.name.replace(/[^\w.-]/g, '_')}`;
+          ok(await supa.storage.from('ejercicios').upload(path, file, { upsert: false }));
+          return supa.storage.from('ejercicios').getPublicUrl(path).data.publicUrl;
+        },
+        async rutinas() { return ok(await supa.from('rutinas').select('*').order('nombre')); },
+        saveRutina: r => upsertRow('rutinas', r),
+        async deleteRutina(id) { ok(await supa.from('rutinas').delete().eq('id', id)); },
+        async planes() { return ok(await supa.from('planes').select('*').order('nombre')); },
+        savePlan: p => upsertRow('planes', p),
+        async deletePlan(id) { ok(await supa.from('planes').delete().eq('id', id)); },
+      },
+      socios: {
+        async list() { return ok(await supa.from('profiles').select('*').eq('rol', 'socio').order('created_at', { ascending: false })); },
+        async update(id, patch) { return ok(await supa.from('profiles').update(patch).eq('id', id).select().single()); },
+        async remove(id) { ok(await supa.from('profiles').delete().eq('id', id)); },
+      },
+      semanas: {
+        async get(socioId, inicio) { return ok(await supa.from('semanas').select('*').eq('socio_id', socioId).eq('semana_inicio', inicio).maybeSingle()); },
+        async save(socioId, inicio, data) { ok(await supa.from('semanas').upsert({ socio_id: socioId, semana_inicio: inicio, ...data }, { onConflict: 'socio_id,semana_inicio' })); },
+      },
+    };
+  })();
+
+  const engine = sb || demo;
+  window.GF = {
+    mode: sb ? 'supabase' : 'demo', cfg, esc, D, DIAS, COMIDAS, AREAS, estadoDe, waLink, pageUrl,
+    ...engine,
+    resetDemo: () => { demo.reset(); location.reload(); },
+  };
+})();

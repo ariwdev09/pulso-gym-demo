@@ -1,0 +1,492 @@
+/* =========================================================
+   GYM FORCES — Panel de administración (admin.html)
+   Todo manual: activar/renovar socios, armar la semana de cada
+   socio, biblioteca de ejercicios, rutinas y planes.
+   ========================================================= */
+(() => {
+  const { esc, D, DIAS, COMIDAS, AREAS, estadoDe, waLink, pageUrl } = GF;
+  const { $, $$, thumb, toast } = UI;
+  const app = $('#app');
+  UI.bindDemoReset();
+
+  let me = null;
+  let data = { socios: [], planes: [], ejercicios: [], rutinas: [] };
+  const st = { tab: 'socios', filtro: 'todos', area: 'todas', q: '', exArea: 'todos', exQ: '' };
+  const planById = id => data.planes.find(p => p.id === id);
+  const exById = id => data.ejercicios.find(e => e.id === id);
+  const rutById = id => data.rutinas.find(r => r.id === id);
+  const fmtD = d => d ? D.fmt(d, { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+
+  /* ---------- Arranque ---------- */
+  async function boot() {
+    const s = await GF.auth.session().catch(() => null);
+    if (!s || !s.profile || s.profile.rol !== 'admin') {
+      app.innerHTML = `${UI.demoBar()}<header class="app-top">${UI.logo}</header>
+        <main class="wrap"><div class="locked"><strong>Acceso solo para administradores</strong>
+        <p class="muted">Ingresa con la cuenta del administrador.</p><p style="margin-top:16px"><a class="b" href="cuenta.html">Ir a ingresar</a></p></div></main>`;
+      return;
+    }
+    me = s.profile;
+    await reload();
+    render();
+  }
+  async function reload() {
+    const [socios, planes, ejercicios, rutinas] = await Promise.all([GF.socios.list(), GF.catalog.planes(), GF.catalog.ejercicios(), GF.catalog.rutinas()]);
+    data = { socios, planes, ejercicios, rutinas };
+  }
+
+  function render() {
+    const tabs = [['socios', 'Socios', data.socios.filter(s => estadoDe(s).key === 'pendiente').length], ['ejercicios', 'Ejercicios'], ['rutinas', 'Rutinas'], ['planes', 'Planes']];
+    app.innerHTML = `
+      ${UI.demoBar()}
+      <header class="app-top">${UI.logo}
+        <div class="app-top__right">
+          <a href="index.html" class="hide-sm">Ver la web</a>
+          <span class="app-top__user"><span class="avatar">${esc(UI.initials(me.nombre))}</span><span class="hide-sm">Admin</span></span>
+          <button class="b b--ghost b--sm" id="logout">Salir</button>
+        </div>
+      </header>
+      <main class="wrap">
+        <h1 class="app-title">Panel <em>de administración</em></h1>
+        <p class="app-sub">${esc(D.fmtLong(new Date()))}</p>
+        <div class="tabs">${tabs.map(([k, l, c]) => `<button data-tab="${k}" class="${st.tab === k ? 'is-on' : ''}">${l}${c ? `<span class="count">${c}</span>` : ''}</button>`).join('')}</div>
+        <section id="view"></section>
+      </main>`;
+    $('#logout').onclick = async () => { await GF.auth.signOut(); location.href = 'cuenta.html'; };
+    $$('[data-tab]').forEach(b => b.onclick = () => { st.tab = b.dataset.tab; render(); });
+    ({ socios: viewSocios, ejercicios: viewEjercicios, rutinas: viewRutinas, planes: viewPlanes })[st.tab]();
+  }
+
+  /* =========================================================
+     SOCIOS
+     ========================================================= */
+  const waMsg = (s) => {
+    const e = estadoDe(s), p = planById(s.plan_id), n = s.nombre.split(' ')[0];
+    const venc = s.fecha_vencimiento ? D.fmt(s.fecha_vencimiento, { day: 'numeric', month: 'long' }) : '';
+    if (e.key === 'pendiente') return `Hola ${n}, recibimos tu registro en Gym Forces 💪. Para activar tu plan puedes pagar en recepción o por Yape/Plin y enviarnos el comprobante por aquí.`;
+    if (e.key === 'por_vencer') return `Hola ${n}, te recordamos que tu plan ${p ? p.nombre : ''} vence ${e.dias === 0 ? 'hoy' : 'el ' + venc}. ¿Lo renovamos para que no pierdas tu ritmo? 💪`;
+    if (e.key === 'vencido') return `Hola ${n}, tu plan ${p ? p.nombre : ''} venció el ${venc}. Cuando quieras lo renovamos y seguimos entrenando 💪`;
+    return `Hola ${n}, ya puedes ver tu rutina y alimentación de la semana en tu cuenta: ${pageUrl('cuenta.html')}`;
+  };
+
+  function viewSocios() {
+    const v = $('#view');
+    const withSt = data.socios.map(s => ({ s, e: estadoDe(s) }));
+    const count = k => withSt.filter(x => k === 'todos' || x.e.key === k).length;
+    const cards = [['todos', 'Socios', ''], ['pendiente', 'Por activar', 'pend'], ['activo', 'Activos', ''], ['por_vencer', 'Vencen pronto', 'warn'], ['vencido', 'Vencidos', 'bad']];
+    const q = st.q.toLowerCase();
+    const list = withSt.filter(({ s, e }) =>
+      (st.filtro === 'todos' || e.key === st.filtro) &&
+      (st.area === 'todas' || s.area === st.area) &&
+      (!q || s.nombre.toLowerCase().includes(q) || String(s.telefono).includes(q) || (s.email || '').toLowerCase().includes(q)))
+      .sort((a, b) => {
+        const order = { pendiente: 0, por_vencer: 1, vencido: 2, activo: 3, suspendido: 4 };
+        return order[a.e.key] - order[b.e.key] || (a.e.dias ?? 0) - (b.e.dias ?? 0);
+      });
+
+    v.innerHTML = `
+      <div class="stats">${cards.map(([k, l, c]) => `<button class="stat-card ${c ? 'stat-card--' + c : ''} ${st.filtro === k ? 'is-on' : ''}" data-f="${k}"><b>${count(k)}</b><span>${l}</span></button>`).join('')}</div>
+      <div class="toolbar">
+        <div class="chips">${[['todas', 'Todas las áreas'], ['gym', 'Gym'], ['danza', 'Danza'], ['ambos', 'Gym + Danza']].map(([k, l]) => `<button class="chip ${st.area === k ? 'is-on' : ''}" data-a="${k}">${l}</button>`).join('')}</div>
+        <div class="toolbar__right">
+          <input class="input search" id="q" placeholder="Buscar nombre, celular o correo…" value="${esc(st.q)}" />
+          <button class="b b--ghost" id="csv">Descargar Excel (CSV)</button>
+        </div>
+      </div>
+      ${list.length ? `<div class="table-wrap"><table class="t">
+        <thead><tr><th>Socio</th><th>Área</th><th>Plan</th><th>Vence</th><th>Estado</th><th style="text-align:right">Acciones</th></tr></thead>
+        <tbody>${list.map(({ s, e }) => {
+          const p = planById(s.plan_id);
+          const canWeek = ['activo', 'por_vencer', 'vencido'].includes(e.key);
+          return `<tr>
+            <td><div class="who"><span class="avatar">${esc(UI.initials(s.nombre))}</span><div>${esc(s.nombre)}<small>${esc(s.telefono || '')} · ${esc(s.email || '')}</small></div></div></td>
+            <td>${UI.areaTag(s.area)}</td>
+            <td>${esc(p ? p.nombre : '—')}</td>
+            <td>${fmtD(s.fecha_vencimiento)}${e.dias != null ? `<br/><small class="muted">${e.dias < 0 ? `hace ${-e.dias} d` : e.dias === 0 ? 'hoy' : `en ${e.dias} d`}</small>` : ''}</td>
+            <td>${UI.badge(e)}</td>
+            <td><div class="acts">
+              <button class="b b--sm" data-plan="${s.id}">${e.key === 'pendiente' ? 'Activar' : 'Renovar'}</button>
+              ${canWeek ? `<button class="b b--ghost b--sm" data-week="${s.id}">Semana</button>` : ''}
+              <a class="b b--wa b--sm b--icon" title="Enviar WhatsApp" target="_blank" rel="noopener" href="${waLink(s.telefono, waMsg(s))}">${UI.waIcon}</a>
+              <button class="b b--ghost b--sm b--icon" title="Editar datos" data-edit="${s.id}">✎</button>
+            </div></td></tr>`;
+        }).join('')}</tbody></table></div>`
+        : `<div class="empty"><strong>No hay socios con ese filtro</strong>Los nuevos registros de la web aparecen en "Por activar".</div>`}`;
+
+    $$('[data-f]', v).forEach(b => b.onclick = () => { st.filtro = b.dataset.f; viewSocios(); });
+    $$('[data-a]', v).forEach(b => b.onclick = () => { st.area = b.dataset.a; viewSocios(); });
+    const q$ = $('#q', v); q$.oninput = () => { st.q = q$.value; const pos = q$.selectionStart; viewSocios(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
+    $('#csv', v).onclick = exportCSV;
+    $$('[data-plan]', v).forEach(b => b.onclick = () => openPlanDlg(b.dataset.plan));
+    $$('[data-week]', v).forEach(b => b.onclick = () => openWeek(b.dataset.week));
+    $$('[data-edit]', v).forEach(b => b.onclick = () => openEditSocio(b.dataset.edit));
+  }
+
+  function exportCSV() {
+    const rows = [['Nombre', 'Celular', 'Correo', 'Área', 'Plan', 'Inicio', 'Vencimiento', 'Estado', 'Pago', 'Registrado']];
+    data.socios.forEach(s => rows.push([s.nombre, s.telefono, s.email, AREAS[s.area], planById(s.plan_id)?.nombre || '', s.fecha_inicio || '', s.fecha_vencimiento || '', estadoDe(s).label, s.nota_pago || '', (s.created_at || '').slice(0, 10)]));
+    const csv = '﻿' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `socios-gym-forces-${D.iso(new Date())}.csv`; a.click();
+  }
+
+  /* ---------- Activar / renovar plan ---------- */
+  const dlgPlan = UI.dialog('dlgPlan');
+  function openPlanDlg(id) {
+    const s = data.socios.find(x => x.id === id), e = estadoDe(s);
+    const planes = data.planes.filter(p => s.area === 'ambos' || p.area === s.area || p.area === 'ambos');
+    const def = planById(s.plan_id) && planes.includes(planById(s.plan_id)) ? s.plan_id : planes[0]?.id;
+    // Renovación: si aún no venció, la nueva etapa empieza al día siguiente del vencimiento
+    const inicio = (s.fecha_vencimiento && D.parse(s.fecha_vencimiento) >= D.today()) ? D.iso(D.add(D.parse(s.fecha_vencimiento), 1)) : D.iso(D.today());
+    dlgPlan.innerHTML = `
+      <form method="dialog" id="fPlan">
+        <div class="dlg__head"><h3>${e.key === 'pendiente' ? 'Activar' : 'Renovar'} · ${esc(s.nombre)}</h3><button type="button" class="x" data-close>✕</button></div>
+        <div class="dlg__body">
+          <p class="small muted" style="margin-bottom:16px">${UI.areaTag(s.area)} &nbsp; Estado actual: ${UI.badge(e)} ${s.fecha_vencimiento ? '· vence ' + fmtD(s.fecha_vencimiento) : ''}</p>
+          <label class="field"><span>Plan</span><select class="input" name="plan">${planes.map(p => `<option value="${p.id}" ${p.id === def ? 'selected' : ''}>${esc(p.nombre)} — ${p.dias} días — S/ ${esc(p.precio)}</option>`).join('')}</select></label>
+          <div class="row">
+            <label class="field"><span>Fecha de inicio</span><input class="input" type="date" name="inicio" value="${inicio}" required /></label>
+            <label class="field"><span>Vence el</span><input class="input" type="date" name="fin" required /></label>
+          </div>
+          <label class="field"><span>Pago (opcional)</span><input class="input" name="pago" placeholder="Ej. Yape S/ 129 – op. 123456" value="" /></label>
+          <p class="small muted">El vencimiento se calcula solo con la duración del plan; puedes cambiarlo a mano si hace falta.</p>
+        </div>
+        <div class="dlg__foot"><button type="button" class="b b--ghost" data-close>Cancelar</button><button class="b" value="ok">${e.key === 'pendiente' ? 'Activar socio' : 'Guardar renovación'}</button></div>
+      </form>`;
+    const f = $('#fPlan');
+    const calc = () => { const p = planById(f.plan.value); if (p && f.inicio.value) f.fin.value = D.iso(D.add(D.parse(f.inicio.value), p.dias - 1)); };
+    f.plan.onchange = calc; f.inicio.onchange = calc; calc();
+    f.onsubmit = async ev => {
+      ev.preventDefault();
+      if (!f.inicio.value || !f.fin.value) return;
+      try {
+        await GF.socios.update(id, { estado: 'activo', plan_id: f.plan.value, fecha_inicio: f.inicio.value, fecha_vencimiento: f.fin.value, nota_pago: f.pago.value || s.nota_pago || '' });
+        dlgPlan.close(); await reload(); render(); toast(`${s.nombre.split(' ')[0]} activo hasta el ${fmtD(f.fin.value)}`);
+      } catch (err) { alert(err.message); }
+    };
+    dlgPlan.showModal();
+  }
+
+  /* ---------- Editar datos del socio ---------- */
+  const dlgSocio = UI.dialog('dlgSocio');
+  function openEditSocio(id) {
+    const s = data.socios.find(x => x.id === id);
+    dlgSocio.innerHTML = `
+      <form method="dialog" id="fSocio">
+        <div class="dlg__head"><h3>Datos del socio</h3><button type="button" class="x" data-close>✕</button></div>
+        <div class="dlg__body">
+          <div class="row">
+            <label class="field"><span>Nombre</span><input class="input" name="nombre" value="${esc(s.nombre)}" required /></label>
+            <label class="field"><span>Celular</span><input class="input" name="telefono" value="${esc(s.telefono || '')}" /></label>
+          </div>
+          <div class="row">
+            <label class="field"><span>Correo</span><input class="input" value="${esc(s.email || '')}" disabled /></label>
+            <label class="field"><span>Área</span><select class="input" name="area">${Object.entries(AREAS).map(([k, l]) => `<option value="${k}" ${s.area === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          </div>
+          <div class="row">
+            <label class="field"><span>Estado</span><select class="input" name="estado">${[['pendiente', 'Pendiente'], ['activo', 'Activo'], ['suspendido', 'Suspendido']].map(([k, l]) => `<option value="${k}" ${s.estado === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+            <label class="field"><span>Vencimiento</span><input class="input" type="date" name="fin" value="${s.fecha_vencimiento || ''}" /></label>
+          </div>
+          <label class="field"><span>Nota de pago / observaciones</span><input class="input" name="pago" value="${esc(s.nota_pago || '')}" /></label>
+          <p class="small muted">Registrado el ${fmtD((s.created_at || '').slice(0, 10))}.</p>
+        </div>
+        <div class="dlg__foot"><div class="left"><button type="button" class="b b--danger" id="delSocio">Eliminar socio</button></div><button type="button" class="b b--ghost" data-close>Cancelar</button><button class="b">Guardar</button></div>
+      </form>`;
+    const f = $('#fSocio');
+    f.onsubmit = async ev => {
+      ev.preventDefault();
+      try {
+        await GF.socios.update(id, { nombre: f.nombre.value.trim(), telefono: f.telefono.value.trim(), area: f.area.value, estado: f.estado.value, fecha_vencimiento: f.fin.value || null, nota_pago: f.pago.value });
+        dlgSocio.close(); await reload(); render(); toast('Datos guardados');
+      } catch (err) { alert(err.message); }
+    };
+    $('#delSocio').onclick = async () => {
+      if (!confirm(`¿Eliminar a ${s.nombre} y todas sus semanas? Esta acción no se puede deshacer.`)) return;
+      try { await GF.socios.remove(id); dlgSocio.close(); await reload(); render(); toast('Socio eliminado'); } catch (err) { alert(err.message); }
+    };
+    dlgSocio.showModal();
+  }
+
+  /* ---------- Editor de la semana del socio ---------- */
+  const dlgWeek = UI.dialog('dlgWeek', 'dlg--wide');
+  let wk = null; // { socio, week, dirty }
+  async function openWeek(id, week) {
+    const socio = data.socios.find(x => x.id === id);
+    wk = { socio, week: week || D.iso(D.monday(new Date())), dirty: false };
+    await renderWeek();
+    if (!dlgWeek.open) dlgWeek.showModal();
+  }
+  const emptyDay = () => ({ rutina_id: '', nota: '', comidas: Object.fromEntries(COMIDAS.map(([k]) => [k, ''])) });
+
+  async function renderWeek(fill) {
+    const { socio, week } = wk;
+    const sem = fill || await GF.semanas.get(socio.id, week);
+    const dias = sem?.dias || {};
+    const monday = D.parse(week);
+    const rut = data.rutinas.filter(r => socio.area === 'ambos' || r.area === socio.area);
+    const opts = sel => `<option value="">— Descanso / libre —</option>${['gym', 'danza'].map(a => {
+      const g = rut.filter(r => r.area === a); return g.length ? `<optgroup label="${AREAS[a]}">${g.map(r => `<option value="${r.id}" ${r.id === sel ? 'selected' : ''}>${esc(r.nombre)}</option>`).join('')}</optgroup>` : '';
+    }).join('')}`;
+
+    dlgWeek.innerHTML = `
+      <form method="dialog" id="fWeek">
+        <div class="dlg__head">
+          <h3>Semana de ${esc(socio.nombre.split(' ')[0])}</h3>
+          <button type="button" class="b b--ghost b--sm" data-wn="-1">←</button>
+          <span class="small" style="min-width:120px;text-align:center">${esc(UI.weekLabel(week))}${sem && !fill ? '' : ' <span class="muted">(nueva)</span>'}</span>
+          <button type="button" class="b b--ghost b--sm" data-wn="1">→</button>
+          <button type="button" class="x" data-close>✕</button>
+        </div>
+        <div class="dlg__body">
+          <label class="field"><span>Nota para toda la semana (opcional)</span><textarea class="input" name="nota" rows="2" placeholder="Ej. Esta semana sube cargas en piernas. Duerme 8 horas.">${esc(sem?.nota || '')}</textarea></label>
+          ${[1, 2, 3, 4, 5, 6, 7].map(i => {
+            const d = { ...emptyDay(), ...(dias[i] || {}) }; d.comidas = { ...emptyDay().comidas, ...(d.comidas || {}) };
+            const filled = COMIDAS.some(([k]) => d.comidas[k]);
+            return `<div class="wk-day" data-i="${i}">
+              <div class="wk-day__name">${DIAS[i - 1]}<small>${esc(D.fmt(D.add(monday, i - 1)))}</small></div>
+              <label class="field" style="margin:0"><span>Rutina</span><select class="input" name="r${i}">${opts(d.rutina_id)}</select></label>
+              <label class="field" style="margin:0"><span>Indicación del día</span><input class="input" name="n${i}" value="${esc(d.nota)}" placeholder="Opcional" /></label>
+              <details ${filled ? '' : ''}><summary>🍽 Alimentación del ${DIAS[i - 1].toLowerCase()} ${filled ? '· con recomendaciones' : ''}</summary>
+                <div class="wk-meals">${COMIDAS.map(([k, l]) => `<label class="field" style="margin:0"><span>${l}</span><textarea class="input" name="c${i}_${k}" rows="2">${esc(d.comidas[k])}</textarea></label>`).join('')}</div>
+              </details>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="dlg__foot">
+          <div class="left">
+            <button type="button" class="b b--ghost b--sm" id="copyPrev">Copiar semana anterior</button>
+            <button type="button" class="b b--ghost b--sm" id="copyMeals">Usar comidas del lunes en toda la semana</button>
+          </div>
+          <button class="b b--ghost" value="save">Guardar</button>
+          <button class="b b--wa" value="wa">${UI.waIcon} Guardar y avisar</button>
+        </div>
+      </form>`;
+
+    const f = $('#fWeek');
+    f.oninput = () => { wk.dirty = true; };
+    const collect = () => {
+      const dias = {};
+      for (let i = 1; i <= 7; i++) dias[i] = { rutina_id: f['r' + i].value, nota: f['n' + i].value.trim(), comidas: Object.fromEntries(COMIDAS.map(([k]) => [k, f[`c${i}_${k}`].value.trim()])) };
+      return { dias, nota: f.nota.value.trim() };
+    };
+    $$('[data-wn]', dlgWeek).forEach(b => b.onclick = async () => {
+      if (wk.dirty && !confirm('Hay cambios sin guardar en esta semana. ¿Cambiar de semana igualmente?')) return;
+      wk.week = D.iso(D.add(monday, 7 * +b.dataset.wn)); wk.dirty = false; renderWeek();
+    });
+    $('#copyPrev').onclick = async () => {
+      const prev = await GF.semanas.get(socio.id, D.iso(D.add(monday, -7)));
+      if (!prev) return toast('No hay una semana anterior guardada');
+      wk.dirty = true; renderWeek({ ...prev, __copia: true }); toast('Copiada. Revisa y guarda.');
+    };
+    $('#copyMeals').onclick = () => {
+      COMIDAS.forEach(([k]) => { const v = f[`c1_${k}`].value; for (let i = 2; i <= 7; i++) f[`c${i}_${k}`].value = v; });
+      wk.dirty = true; toast('Comidas del lunes copiadas a toda la semana');
+    };
+    f.onsubmit = async ev => {
+      ev.preventDefault();
+      const mode = ev.submitter?.value;
+      try {
+        await GF.semanas.save(socio.id, week, collect());
+        wk.dirty = false; toast('Semana guardada');
+        if (mode === 'wa') {
+          const n = socio.nombre.split(' ')[0];
+          window.open(waLink(socio.telefono, `Hola ${n} 💪 ya tienes tu plan de la semana del ${UI.weekLabel(week)} (rutinas y alimentación). Míralo aquí: ${pageUrl('cuenta.html')}`), '_blank', 'noopener');
+        }
+        renderWeek();
+      } catch (err) { alert(err.message); }
+    };
+  }
+  dlgWeek.addEventListener('cancel', e => { if (wk?.dirty && !confirm('Hay cambios sin guardar. ¿Cerrar igualmente?')) e.preventDefault(); });
+
+  /* =========================================================
+     EJERCICIOS
+     ========================================================= */
+  function viewEjercicios() {
+    const v = $('#view'); const q = st.exQ.toLowerCase();
+    const list = data.ejercicios.filter(e => (st.exArea === 'todos' || e.area === st.exArea) && (!q || e.nombre.toLowerCase().includes(q) || (e.grupo || '').toLowerCase().includes(q)));
+    v.innerHTML = `
+      <div class="toolbar">
+        <div class="chips">${[['todos', 'Todos'], ['gym', 'Gym'], ['danza', 'Danza']].map(([k, l]) => `<button class="chip ${st.exArea === k ? 'is-on' : ''}" data-a="${k}">${l}</button>`).join('')}</div>
+        <div class="toolbar__right"><input class="input search" id="q" placeholder="Buscar…" value="${esc(st.exQ)}" /><button class="b" id="newEx">+ Nuevo ejercicio</button></div>
+      </div>
+      <p class="small muted" style="margin-bottom:14px">Sube aquí la foto de cada ejercicio con su nombre. Todos los socios pueden ver esta biblioteca.</p>
+      <div class="grid grid--4">${list.map(e => `
+        <button class="ex-card" data-ex="${e.id}"><div class="ex-card__img">${thumb(e)}</div>
+        <div class="ex-card__body"><h4>${esc(e.nombre)}</h4><span class="small muted">${esc(e.grupo || '')} · ${esc(AREAS[e.area] || '')}</span></div></button>`).join('') || '<div class="empty"><strong>No hay ejercicios</strong></div>'}</div>`;
+    $$('[data-a]', v).forEach(b => b.onclick = () => { st.exArea = b.dataset.a; viewEjercicios(); });
+    const q$ = $('#q', v); q$.oninput = () => { st.exQ = q$.value; const pos = q$.selectionStart; viewEjercicios(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
+    $('#newEx').onclick = () => openEx(null);
+    $$('[data-ex]', v).forEach(b => b.onclick = () => openEx(b.dataset.ex));
+  }
+
+  const dlgEx = UI.dialog('dlgExEdit');
+  function openEx(id) {
+    const e = id ? exById(id) : { nombre: '', grupo: '', area: st.exArea === 'danza' ? 'danza' : 'gym', descripcion: '', imagen_url: '' };
+    const grupos = [...new Set(data.ejercicios.map(x => x.grupo).filter(Boolean))];
+    let newFile = null;
+    dlgEx.innerHTML = `
+      <form method="dialog" id="fEx">
+        <div class="dlg__head"><h3>${id ? 'Editar' : 'Nuevo'} ejercicio</h3><button type="button" class="x" data-close>✕</button></div>
+        <div class="dlg__body">
+          <div class="img-pick">
+            <div class="img-pick__prev" id="prev">${thumb(e)}</div>
+            <div>
+              <label class="field"><span>Foto (desde tu computadora o celular)</span><input class="input" type="file" accept="image/*" name="file" /></label>
+              <label class="field"><span>…o enlace de la imagen</span><input class="input" name="url" value="${esc(e.imagen_url && !e.imagen_url.startsWith('data:') ? e.imagen_url : '')}" placeholder="https://…" /></label>
+            </div>
+          </div>
+          <div class="row">
+            <label class="field"><span>Nombre</span><input class="input" name="nombre" value="${esc(e.nombre)}" required /></label>
+            <label class="field"><span>Grupo muscular / estilo</span><input class="input" name="grupo" value="${esc(e.grupo || '')}" list="grupos" placeholder="Piernas, Pecho, Salsa…" /></label>
+            <label class="field"><span>Área</span><select class="input" name="area"><option value="gym" ${e.area === 'gym' ? 'selected' : ''}>Gym</option><option value="danza" ${e.area === 'danza' ? 'selected' : ''}>Danza</option></select></label>
+          </div>
+          <datalist id="grupos">${grupos.map(g => `<option value="${esc(g)}">`).join('')}</datalist>
+          <label class="field"><span>Cómo se hace</span><textarea class="input" name="descripcion" rows="4">${esc(e.descripcion || '')}</textarea></label>
+        </div>
+        <div class="dlg__foot">${id ? '<div class="left"><button type="button" class="b b--danger" id="delEx">Eliminar</button></div>' : ''}<button type="button" class="b b--ghost" data-close>Cancelar</button><button class="b">Guardar</button></div>
+      </form>`;
+    const f = $('#fEx');
+    f.file.onchange = () => { newFile = f.file.files[0] || null; if (newFile) $('#prev').innerHTML = `<img class="thumb" src="${URL.createObjectURL(newFile)}" alt="" />`; };
+    f.url.oninput = () => { if (!newFile) $('#prev').innerHTML = thumb({ nombre: f.nombre.value, imagen_url: f.url.value.trim() }); };
+    f.onsubmit = async ev => {
+      ev.preventDefault();
+      if (!f.nombre.value.trim()) return f.nombre.focus();
+      const btn = ev.submitter; btn.disabled = true; btn.textContent = 'Guardando…';
+      try {
+        let imagen_url = e.imagen_url || '';
+        if (newFile) imagen_url = await GF.catalog.uploadImagen(newFile);
+        else if (f.url.value.trim()) imagen_url = f.url.value.trim();
+        else if (!e.imagen_url?.startsWith('data:')) imagen_url = '';
+        await GF.catalog.saveEjercicio({ ...(id ? { id } : {}), nombre: f.nombre.value.trim(), grupo: f.grupo.value.trim(), area: f.area.value, descripcion: f.descripcion.value.trim(), imagen_url });
+        dlgEx.close(); await reload(); render(); toast('Ejercicio guardado');
+      } catch (err) { alert(err.message); btn.disabled = false; btn.textContent = 'Guardar'; }
+    };
+    $('#delEx')?.addEventListener('click', async () => {
+      const usado = data.rutinas.filter(r => (r.items || []).some(it => it.ejercicio_id === id));
+      if (!confirm(usado.length ? `Este ejercicio está en ${usado.length} rutina(s): ${usado.map(r => r.nombre).join(', ')}. Se quitará de ellas. ¿Eliminar?` : '¿Eliminar este ejercicio?')) return;
+      try {
+        for (const r of usado) await GF.catalog.saveRutina({ ...r, items: r.items.filter(it => it.ejercicio_id !== id) });
+        await GF.catalog.deleteEjercicio(id); dlgEx.close(); await reload(); render(); toast('Ejercicio eliminado');
+      } catch (err) { alert(err.message); }
+    });
+    dlgEx.showModal();
+  }
+
+  /* =========================================================
+     RUTINAS (plantillas que se asignan por día)
+     ========================================================= */
+  function viewRutinas() {
+    const v = $('#view');
+    v.innerHTML = `
+      <div class="toolbar"><p class="small muted">Rutinas reutilizables. Luego las asignas a cada día en la <b>Semana</b> del socio. Todos los socios pueden verlas.</p>
+        <div class="toolbar__right"><button class="b" id="newRut">+ Nueva rutina</button></div></div>
+      <div class="grid">${data.rutinas.map(r => `
+        <div class="rut" style="display:flex;align-items:center;gap:14px;padding:16px 20px;flex-wrap:wrap">
+          <div style="margin-right:auto"><h4 style="font-size:17px;font-weight:600">${esc(r.nombre)}</h4><p class="small muted">${(r.items || []).map(it => exById(it.ejercicio_id)?.nombre).filter(Boolean).join(' · ') || 'Sin ejercicios'}</p></div>
+          ${UI.areaTag(r.area)}
+          <button class="b b--ghost b--sm" data-dup="${r.id}">Duplicar</button>
+          <button class="b b--sm" data-ed="${r.id}">Editar</button>
+        </div>`).join('') || '<div class="empty"><strong>Aún no hay rutinas</strong></div>'}</div>`;
+    $('#newRut').onclick = () => openRut(null);
+    $$('[data-ed]', v).forEach(b => b.onclick = () => openRut(b.dataset.ed));
+    $$('[data-dup]', v).forEach(b => b.onclick = async () => {
+      const r = rutById(b.dataset.dup);
+      await GF.catalog.saveRutina({ nombre: r.nombre + ' (copia)', area: r.area, descripcion: r.descripcion, items: r.items });
+      await reload(); render(); toast('Rutina duplicada');
+    });
+  }
+
+  const dlgRut = UI.dialog('dlgRut', 'dlg--wide');
+  function openRut(id) {
+    const r = id ? JSON.parse(JSON.stringify(rutById(id))) : { nombre: '', area: 'gym', descripcion: '', items: [] };
+    const draw = () => {
+      const exOpts = sel => ['gym', 'danza'].map(a => `<optgroup label="${AREAS[a]}">${data.ejercicios.filter(e => e.area === a).map(e => `<option value="${e.id}" ${e.id === sel ? 'selected' : ''}>${esc(e.nombre)}</option>`).join('')}</optgroup>`).join('');
+      $('#items').innerHTML = r.items.length ? `<div class="it-head"><span>Ejercicio</span><span>Series</span><span>Reps / tiempo</span><span>Descanso</span><span>Nota</span><span></span></div>` + r.items.map((it, i) => `
+        <div class="it-row" data-i="${i}">
+          <select class="input" data-k="ejercicio_id">${exOpts(it.ejercicio_id)}</select>
+          <input class="input" data-k="series" value="${esc(it.series ?? '')}" placeholder="4" />
+          <input class="input" data-k="reps" value="${esc(it.reps ?? '')}" placeholder="10-12" />
+          <input class="input" data-k="descanso" value="${esc(it.descanso ?? '')}" placeholder="60 s" />
+          <input class="input" data-k="nota" value="${esc(it.nota ?? '')}" placeholder="Opcional" />
+          <div class="acts" style="flex-wrap:nowrap"><button type="button" class="b b--ghost b--sm b--icon" data-mv="-1" title="Subir">↑</button><button type="button" class="b b--ghost b--sm b--icon" data-mv="1" title="Bajar">↓</button><button type="button" class="b b--danger b--sm b--icon" data-rm title="Quitar">✕</button></div>
+        </div>`).join('') : '<p class="muted small">Agrega los ejercicios de esta rutina.</p>';
+      $$('.it-row').forEach(row => {
+        const i = +row.dataset.i;
+        $$('[data-k]', row).forEach(inp => inp.oninput = inp.onchange = () => { r.items[i][inp.dataset.k] = inp.value; });
+        $$('[data-mv]', row).forEach(b => b.onclick = () => { const j = i + +b.dataset.mv; if (j < 0 || j >= r.items.length) return; [r.items[i], r.items[j]] = [r.items[j], r.items[i]]; draw(); });
+        $('[data-rm]', row).onclick = () => { r.items.splice(i, 1); draw(); };
+      });
+    };
+    dlgRut.innerHTML = `
+      <form method="dialog" id="fRut">
+        <div class="dlg__head"><h3>${id ? 'Editar' : 'Nueva'} rutina</h3><button type="button" class="x" data-close>✕</button></div>
+        <div class="dlg__body">
+          <div class="row">
+            <label class="field"><span>Nombre</span><input class="input" name="nombre" value="${esc(r.nombre)}" required placeholder="Ej. Pierna A" /></label>
+            <label class="field"><span>Área</span><select class="input" name="area"><option value="gym" ${r.area === 'gym' ? 'selected' : ''}>Gym</option><option value="danza" ${r.area === 'danza' ? 'selected' : ''}>Danza</option></select></label>
+          </div>
+          <label class="field"><span>Descripción (opcional)</span><input class="input" name="descripcion" value="${esc(r.descripcion || '')}" /></label>
+          <div id="items"></div>
+          <button type="button" class="b b--ghost b--sm" id="addIt" style="margin-top:8px">+ Agregar ejercicio</button>
+        </div>
+        <div class="dlg__foot">${id ? '<div class="left"><button type="button" class="b b--danger" id="delRut">Eliminar rutina</button></div>' : ''}<button type="button" class="b b--ghost" data-close>Cancelar</button><button class="b">Guardar rutina</button></div>
+      </form>`;
+    const f = $('#fRut');
+    $('#addIt').onclick = () => {
+      const pool = data.ejercicios.filter(e => e.area === f.area.value);
+      if (!data.ejercicios.length) return toast('Primero crea ejercicios en la pestaña Ejercicios');
+      r.items.push({ ejercicio_id: (pool[0] || data.ejercicios[0]).id, series: '3', reps: '10', descanso: '60 s', nota: '' }); draw();
+    };
+    f.onsubmit = async ev => {
+      ev.preventDefault();
+      if (!f.nombre.value.trim()) return f.nombre.focus();
+      try {
+        await GF.catalog.saveRutina({ ...(id ? { id } : {}), nombre: f.nombre.value.trim(), area: f.area.value, descripcion: f.descripcion.value.trim(), items: r.items });
+        dlgRut.close(); await reload(); render(); toast('Rutina guardada');
+      } catch (err) { alert(err.message); }
+    };
+    $('#delRut')?.addEventListener('click', async () => {
+      if (!confirm('¿Eliminar esta rutina? Los días donde estaba asignada quedarán como descanso.')) return;
+      try { await GF.catalog.deleteRutina(id); dlgRut.close(); await reload(); render(); toast('Rutina eliminada'); } catch (err) { alert(err.message); }
+    });
+    draw();
+    dlgRut.showModal();
+  }
+
+  /* =========================================================
+     PLANES (tipos de membresía)
+     ========================================================= */
+  function viewPlanes() {
+    const v = $('#view');
+    v.innerHTML = `
+      <div class="toolbar"><p class="small muted">Tipos de plan que vende el gimnasio. La duración se usa para calcular el vencimiento.</p>
+        <div class="toolbar__right"><button class="b" id="newPlan">+ Agregar plan</button></div></div>
+      <div class="table-wrap"><table class="t" style="min-width:640px">
+        <thead><tr><th>Nombre</th><th>Área</th><th>Duración (días)</th><th>Precio (S/)</th><th></th></tr></thead>
+        <tbody>${data.planes.map(p => `<tr data-id="${p.id}">
+          <td><input class="input" data-k="nombre" value="${esc(p.nombre)}" /></td>
+          <td><select class="input" data-k="area">${Object.entries(AREAS).map(([k, l]) => `<option value="${k}" ${p.area === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+          <td><input class="input" data-k="dias" type="number" min="1" value="${esc(p.dias)}" /></td>
+          <td><input class="input" data-k="precio" type="number" min="0" step="0.5" value="${esc(p.precio)}" /></td>
+          <td><div class="acts"><button class="b b--sm" data-save>Guardar</button><button class="b b--danger b--sm b--icon" data-del title="Eliminar">✕</button></div></td>
+        </tr>`).join('')}</tbody></table></div>`;
+    $('#newPlan').onclick = async () => { await GF.catalog.savePlan({ nombre: 'Nuevo plan', area: 'gym', dias: 30, precio: 0 }); await reload(); render(); };
+    $$('tr[data-id]', v).forEach(tr => {
+      const id = tr.dataset.id;
+      $('[data-save]', tr).onclick = async () => {
+        const row = Object.fromEntries($$('[data-k]', tr).map(i => [i.dataset.k, i.type === 'number' ? Number(i.value) : i.value.trim()]));
+        if (!row.nombre || !row.dias) return toast('Completa nombre y duración');
+        try { await GF.catalog.savePlan({ id, ...row }); await reload(); render(); toast('Plan guardado'); } catch (err) { alert(err.message); }
+      };
+      $('[data-del]', tr).onclick = async () => {
+        const usan = data.socios.filter(s => s.plan_id === id).length;
+        if (usan) return alert(`No se puede eliminar: ${usan} socio(s) tienen este plan.`);
+        if (!confirm('¿Eliminar este plan?')) return;
+        try { await GF.catalog.deletePlan(id); await reload(); render(); } catch (err) { alert(err.message); }
+      };
+    });
+  }
+
+  boot();
+})();

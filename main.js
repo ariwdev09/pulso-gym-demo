@@ -1,5 +1,5 @@
 /* =========================================================
-   PULSO — interacciones y animaciones
+   GYM FORCES — interacciones y animaciones
    Cada sección es una vista independiente: solo se cambia de
    sección con los botones (menú o "Siguiente").
    GSAP + ScrollTrigger + Lenis (smooth scroll dentro de cada vista)
@@ -163,12 +163,13 @@
     v.appendChild(a);
   });
 
+  const pt = document.getElementById('pagerTotal'); if (pt) pt.textContent = '/ ' + pad2(views.length);
   const updateChrome = (name) => {
     const i = viewNames.indexOf(name), v = viewByName(name);
     $$('[data-link]').forEach(a => a.classList.toggle('is-current', a.dataset.link === name));
     $('#pagerNow').textContent = pad2(i + 1);
     $('#pagerName').textContent = v.dataset.title;
-    document.title = (name === 'inicio' ? '' : v.dataset.title + ' · ') + 'PULSO — Fuerza & Danza · Lima';
+    document.title = (name === 'inicio' ? '' : v.dataset.title + ' · ') + 'GYM FORCES — Fuerza & Danza · Lima';
     $('#nav').classList.remove('is-hidden');
   };
 
