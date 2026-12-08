@@ -4,6 +4,8 @@ Landing premium para un gimnasio con estudio de danza en Lima, Perú.
 Sitio estático: `index.html`, `styles.css`, `main.js`. Sin build.
 
 ## Secciones
+Cada sección es una **vista independiente**: no se pasa a la siguiente bajando, solo con el menú o con el botón "Siguiente sección" al final de cada una. Cada vista tiene su propia URL (`#mundos`, `#disciplinas`, `#horario`...), y el botón Atrás del navegador funciona.
+
 Loader · Hero con imagen que se abre y palabra rotativa · Marquee · Manifiesto (palabras que se iluminan) ·
 Dos mundos (Gym / Danza) · Imagen que se expande a pantalla completa · Disciplinas (scroll horizontal) ·
 Ventajas (bento + contadores) · Tu primer mes · Horario interactivo · Coaches · Testimonios · Membresías ·

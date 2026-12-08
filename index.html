@@ -28,20 +28,29 @@
   <div class="cursor" id="cursor"><span class="cursor__label" id="cursorLabel"></span></div>
   <div class="grain" aria-hidden="true"></div>
 
+  <!-- ============ TRANSICIÓN ENTRE SECCIONES ============ -->
+  <div class="curtain" id="curtain" aria-hidden="true">
+    <span class="curtain__num" id="curtainNum">01</span>
+    <span class="curtain__title" id="curtainTitle">Inicio</span>
+  </div>
+  <div class="pager" id="pager" aria-live="polite"><b id="pagerNow">01</b><span>/ 08</span><em id="pagerName">Inicio</em></div>
+
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
-    <a href="#top" class="nav__logo" aria-label="PULSO inicio">
+    <a href="#inicio" class="nav__logo" aria-label="PULSO inicio">
       <svg viewBox="0 0 40 40" class="nav__mark" aria-hidden="true">
         <path d="M2 20h8l4-12 6 24 5-16 3 4h10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       <span>PULSO</span>
     </a>
     <nav class="nav__links" aria-label="Principal">
-      <a href="#mundos" data-hover>Mundos</a>
-      <a href="#disciplinas" data-hover>Disciplinas</a>
-      <a href="#horario" data-hover>Horario</a>
-      <a href="#planes" data-hover>Planes</a>
-      <a href="#contacto" data-hover>Contacto</a>
+      <a href="#mundos" data-link="mundos" data-hover>Mundos</a>
+      <a href="#disciplinas" data-link="disciplinas" data-hover>Disciplinas</a>
+      <a href="#nosotros" data-link="nosotros" data-hover>Nosotros</a>
+      <a href="#horario" data-link="horario" data-hover>Horario</a>
+      <a href="#testimonios" data-link="testimonios" data-hover>Testimonios</a>
+      <a href="#planes" data-link="planes" data-hover>Planes</a>
+      <a href="#contacto" data-link="contacto" data-hover>Contacto</a>
     </nav>
     <a href="#contacto" class="btn btn--small magnetic" data-hover><span>Clase gratis</span></a>
     <button class="nav__burger" id="burger" aria-label="Abrir menú" aria-expanded="false"><i></i><i></i></button>
@@ -49,16 +58,20 @@
 
   <div class="menu" id="menu" aria-hidden="true">
     <nav>
-      <a href="#mundos">Mundos</a>
-      <a href="#disciplinas">Disciplinas</a>
-      <a href="#horario">Horario</a>
-      <a href="#planes">Planes</a>
-      <a href="#contacto">Contacto</a>
+      <a href="#inicio" data-link="inicio">Inicio</a>
+      <a href="#mundos" data-link="mundos">Mundos</a>
+      <a href="#disciplinas" data-link="disciplinas">Disciplinas</a>
+      <a href="#nosotros" data-link="nosotros">Nosotros</a>
+      <a href="#horario" data-link="horario">Horario</a>
+      <a href="#testimonios" data-link="testimonios">Testimonios</a>
+      <a href="#planes" data-link="planes">Planes</a>
+      <a href="#contacto" data-link="contacto">Contacto</a>
     </nav>
     <p class="menu__foot">Av. Ejemplo 123 · Lima<br/>Lun–Sáb · 6:00–22:00</p>
   </div>
 
   <main id="top">
+    <div class="view" data-view="inicio" data-title="Inicio">
 
     <!-- ============ HERO ============ -->
     <section class="hero" id="hero">
@@ -123,6 +136,9 @@
       </div>
     </section>
 
+    </div>
+
+    <div class="view" data-view="mundos" data-title="Dos mundos">
     <!-- ============ DOS MUNDOS ============ -->
     <section class="worlds" id="mundos">
       <div class="section-head">
@@ -169,6 +185,9 @@
       </div>
     </section>
 
+    </div>
+
+    <div class="view" data-view="disciplinas" data-title="Disciplinas">
     <!-- ============ DISCIPLINAS (horizontal) ============ -->
     <section class="disciplines" id="disciplinas">
       <div class="disciplines__pin">
@@ -183,6 +202,9 @@
       </div>
     </section>
 
+    </div>
+
+    <div class="view" data-view="nosotros" data-title="Por qué PULSO">
     <!-- ============ VENTAJAS ============ -->
     <section class="benefits">
       <div class="section-head section-head--row">
@@ -260,6 +282,9 @@
       </ol>
     </section>
 
+    </div>
+
+    <div class="view" data-view="horario" data-title="Horario">
     <!-- ============ HORARIO ============ -->
     <section class="schedule" id="horario">
       <div class="section-head section-head--row">
@@ -303,6 +328,9 @@
       </div>
     </section>
 
+    </div>
+
+    <div class="view" data-view="testimonios" data-title="Testimonios">
     <!-- ============ TESTIMONIOS ============ -->
     <section class="testimonials">
       <p class="eyebrow">(08) — Lo que dicen</p>
@@ -335,6 +363,9 @@
       <p class="footnote">Testimonios de ejemplo — reemplazar con testimonios reales.</p>
     </section>
 
+    </div>
+
+    <div class="view" data-view="planes" data-title="Planes">
     <!-- ============ PLANES ============ -->
     <section class="plans" id="planes">
       <div class="section-head section-head--center">
@@ -389,6 +420,9 @@
       <a href="#contacto" class="cta__circle magnetic" data-hover><span>Reservar</span></a>
     </section>
 
+    </div>
+
+    <div class="view" data-view="contacto" data-title="Contacto">
     <!-- ============ CONTACTO ============ -->
     <section class="contact" id="contacto">
       <div class="contact__info">
@@ -428,6 +462,7 @@
         <p class="form__ok" id="formOk" role="status"></p>
       </form>
     </section>
+    </div>
   </main>
 
   <!-- ============ FOOTER ============ -->
@@ -440,7 +475,7 @@
         <a href="#" data-hover>Facebook</a>
         <a href="https://wa.me/51999999999" data-hover>WhatsApp</a>
       </nav>
-      <a href="#top" class="footer__up" data-hover>Volver arriba ↑</a>
+      <a href="#inicio" class="footer__up" data-hover>Ir al inicio ↑</a>
     </div>
     <div class="footer__word" aria-hidden="true">
       <span>P</span><span>U</span><span>L</span><span>S</span><span>O</span>
