@@ -116,14 +116,15 @@ select.input option{background:var(--navy)}
 /* Mi semana */
 .week-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .week-head h2{font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:clamp(26px,3vw,38px);line-height:1;margin-right:auto}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:20px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:20px;padding-top:10px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.week::-webkit-scrollbar{height:6px}.week::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}.week::-webkit-scrollbar-track{background:transparent}
 .wday{position:relative;text-align:left;padding:14px 12px;border-radius:16px;background:var(--bg-2);box-shadow:inset 0 0 0 1px var(--line);transition:background .25s,box-shadow .25s,transform .25s;min-height:104px;display:flex;flex-direction:column;gap:4px}
 .wday:hover{transform:translateY(-2px)}
 .wday__name{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .wday__num{font-family:var(--f-display);font-size:28px;line-height:1}
 .wday__what{font-size:12.5px;line-height:1.3;color:var(--ice);margin-top:auto;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .wday__what--rest{color:var(--muted)}
-.wday.is-today::after{content:"HOY";position:absolute;top:10px;right:10px;font-size:10px;font-weight:700;letter-spacing:.1em;padding:2px 7px;border-radius:999px;background:var(--blue);color:#fff}
+.wday.is-today::after{content:"HOY";position:absolute;top:-8px;right:8px;font-size:10px;font-weight:700;letter-spacing:.1em;padding:2px 7px;border-radius:999px;background:var(--blue);color:#fff}
 .wday.is-sel{background:var(--navy-2);box-shadow:inset 0 0 0 1.5px var(--blue-2)}
 .coach-note{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:16px;background:rgba(47,91,255,.1);box-shadow:inset 0 0 0 1px rgba(91,130,255,.3);margin-bottom:18px;font-size:15px}
 .coach-note b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ice);margin-bottom:2px}
