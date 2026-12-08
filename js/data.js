@@ -48,7 +48,7 @@
   /* =========================================================
      MOTOR DEMO (localStorage)
      ========================================================= */
-  const KEY = 'gymforces_demo_v1';
+  const KEY = 'gymforces_demo_v2';
   const seed = () => {
     const t = D.today();
     const ex = (nombre, grupo, area, descripcion) => ({ id: uid(), nombre, grupo, area, descripcion, imagen_url: '', created_at: new Date().toISOString() });
@@ -67,8 +67,8 @@
       ex('Burpees', 'Cardio', 'gym', 'Sentadilla, plancha, flexión, salto. Ritmo constante.'),
       ex('Paso básico de salsa', 'Salsa', 'danza', 'Tiempos 1-2-3, 5-6-7. Peso en la parte delantera del pie.'),
       ex('Giro derecho', 'Salsa', 'danza', 'Prepara en el 5, gira en 6-7 con la mirada fija (spotting).'),
-      ex('Isolations de torso', 'Urbano', 'danza', 'Mueve solo el pecho adelante, atrás y a los lados, manteniendo la cadera quieta.'),
-      ex('Groove básico (bounce)', 'Urbano', 'danza', 'Rebote en rodillas al ritmo de la música, hombros relajados.'),
+      ex('Paso básico de bachata', 'Bachata', 'danza', 'Tres pasos y toque en el 4. Rodillas sueltas y cadera relajada.'),
+      ex('Bounce electrónico', 'Electrónica', 'danza', 'Rebote en rodillas al ritmo del beat, brazos sueltos y mucha energía.'),
     ];
     const byName = n => ejercicios.find(e => e.nombre === n).id;
     const it = (n, series, reps, descanso, nota = '') => ({ ejercicio_id: byName(n), series, reps, descanso, nota });
@@ -77,8 +77,8 @@
       { id: uid(), nombre: 'Empuje: pecho, hombro y tríceps', area: 'gym', descripcion: 'Día de empuje.', items: [it('Press de banca', 4, '8', '90 s'), it('Press militar', 3, '10', '75 s'), it('Fondos de tríceps', 3, '12', '60 s')] },
       { id: uid(), nombre: 'Tracción: espalda y bíceps', area: 'gym', descripcion: 'Día de tirón.', items: [it('Dominadas', 4, '6-8', '90 s'), it('Remo con barra', 4, '10', '75 s'), it('Curl de bíceps', 3, '12', '60 s')] },
       { id: uid(), nombre: 'Full body principiante', area: 'gym', descripcion: 'Para las primeras semanas.', items: [it('Sentadilla con barra', 3, '10', '90 s', 'Peso ligero, técnica primero'), it('Press de banca', 3, '10', '90 s'), it('Remo con barra', 3, '10', '75 s'), it('Burpees', 3, '10', '45 s')] },
-      { id: uid(), nombre: 'Técnica de salsa', area: 'danza', descripcion: 'Práctica en casa, 20 minutos.', items: [it('Paso básico de salsa', 3, '2 min', '30 s'), it('Giro derecho', 4, '8 giros', '30 s', 'Frente al espejo')] },
-      { id: uid(), nombre: 'Urbano: base', area: 'danza', descripcion: 'Control y groove.', items: [it('Groove básico (bounce)', 3, '1 canción', '30 s'), it('Isolations de torso', 3, '1 min', '30 s')] },
+      { id: uid(), nombre: 'Salsa: repaso', area: 'danza', descripcion: 'Repaso en casa de lo visto en clase, 20 minutos.', items: [it('Paso básico de salsa', 3, '2 min', '30 s'), it('Giro derecho', 4, '8 giros', '30 s', 'Frente al espejo')] },
+      { id: uid(), nombre: 'Bachata y electrónica: repaso', area: 'danza', descripcion: 'Repaso en casa de lo visto en clase.', items: [it('Paso básico de bachata', 3, '2 min', '30 s'), it('Bounce electrónico', 3, '1 canción', '30 s')] },
     ];
     const planes = [
       { id: uid(), nombre: 'Gym mensual', area: 'gym', dias: 30, precio: 129 },

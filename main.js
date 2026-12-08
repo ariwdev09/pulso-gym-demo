@@ -18,26 +18,20 @@
 
   /* ---------- Datos: disciplinas ---------- */
   const disciplines = [
-    { n: '01', name: 'Fuerza', type: 'gym', desc: 'Técnica de levantamiento con progresión semanal. Sentadilla, peso muerto, press.', dur: '60 min', lvl: 'Todos los niveles' },
-    { n: '02', name: 'Salsa & Bachata', type: 'dance', desc: 'Del paso básico a las vueltas en pareja. No necesitas venir acompañado/a.', dur: '75 min', lvl: 'Inicial / Intermedio' },
-    { n: '03', name: 'Funcional', type: 'gym', desc: 'Circuitos con kettlebells, TRX y peso corporal para moverte mejor cada día.', dur: '50 min', lvl: 'Todos los niveles' },
-    { n: '04', name: 'Urbano', type: 'dance', desc: 'Hip hop, dancehall y coreografías comerciales con mucha actitud.', dur: '60 min', lvl: 'Todos los niveles' },
-    { n: '05', name: 'HIIT', type: 'gym', desc: 'Intervalos de alta intensidad. 45 minutos que valen por dos horas.', dur: '45 min', lvl: 'Intermedio' },
-    { n: '06', name: 'Contemporáneo', type: 'dance', desc: 'Técnica, suelo e improvisación. Expresión pura a través del cuerpo.', dur: '75 min', lvl: 'Todos los niveles' },
-    { n: '07', name: 'Movilidad', type: 'gym', desc: 'Flexibilidad, control articular y prevención de lesiones.', dur: '45 min', lvl: 'Todos los niveles' },
-    { n: '08', name: 'Heels', type: 'dance', desc: 'Coreografía en tacos: confianza, línea y presencia escénica.', dur: '60 min', lvl: 'Intermedio' },
+    { n: '01', name: 'Peso libre', type: 'gym', desc: 'Mancuernas, barras y discos para trabajar tu fuerza siguiendo tu plan de la semana.', dur: '8:00–22:00', lvl: 'Acceso libre' },
+    { n: '02', name: 'Clase de danza', type: 'dance', desc: 'Una sola clase, muchos ritmos: salsa, bachata, electrónica y más. Tu profe baila contigo y te impulsa a crecer.', dur: 'Lun–Sáb', lvl: 'Todos los niveles' },
+    { n: '03', name: 'Máquinas', type: 'gym', desc: 'Máquinas guiadas para cada grupo muscular. Ideales si estás empezando.', dur: '8:00–22:00', lvl: 'Acceso libre' },
+    { n: '04', name: 'Tu plan semanal', type: 'gym', desc: 'Tu entrenador arma tus rutinas por semanas y las ves en la web, día por día, con fotos.', dur: 'En la web', lvl: 'Cada semana' },
+    { n: '05', name: 'Cardio', type: 'gym', desc: 'Calienta, quema y mejora tu resistencia antes o después de tu rutina.', dur: '8:00–22:00', lvl: 'Acceso libre' },
+    { n: '06', name: 'Asesoría inicial', type: 'gym', desc: 'El primer día te damos consejos de técnica y te explicamos cómo seguir tu plan.', dur: 'Primer día', lvl: 'Incluida' },
   ];
 
-  /* ---------- Datos: horario (ejemplo) ---------- */
+  /* ---------- Datos: horario ---------- */
+  // [nombre, hora, nota de hora, tipo, detalle, modalidad]
   const DAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-  const schedule = {
-    0: [['06:30', 'Fuerza', 'gym', 'Coach A', 4], ['08:00', 'Funcional', 'gym', 'Coach D', 7], ['18:00', 'Salsa & Bachata', 'dance', 'Coach B', 3], ['19:30', 'HIIT', 'gym', 'Coach D', 2], ['20:30', 'Urbano', 'dance', 'Coach C', 6]],
-    1: [['07:00', 'Movilidad', 'gym', 'Coach A', 8], ['12:30', 'HIIT express', 'gym', 'Coach D', 5], ['18:30', 'Contemporáneo', 'dance', 'Coach B', 4], ['19:30', 'Fuerza', 'gym', 'Coach A', 3], ['20:30', 'Heels', 'dance', 'Coach C', 1]],
-    2: [['06:30', 'Fuerza', 'gym', 'Coach A', 5], ['08:00', 'Funcional', 'gym', 'Coach D', 6], ['18:00', 'Urbano', 'dance', 'Coach C', 2], ['19:30', 'Salsa & Bachata', 'dance', 'Coach B', 7], ['20:30', 'HIIT', 'gym', 'Coach D', 4]],
-    3: [['07:00', 'Movilidad', 'gym', 'Coach A', 9], ['12:30', 'Funcional', 'gym', 'Coach D', 3], ['18:30', 'Heels', 'dance', 'Coach C', 2], ['19:30', 'Fuerza', 'gym', 'Coach A', 5], ['20:30', 'Contemporáneo', 'dance', 'Coach B', 6]],
-    4: [['06:30', 'HIIT', 'gym', 'Coach D', 3], ['08:00', 'Fuerza', 'gym', 'Coach A', 4], ['18:00', 'Salsa & Bachata', 'dance', 'Coach B', 1], ['19:30', 'Urbano', 'dance', 'Coach C', 5], ['20:30', 'Social de salsa', 'dance', 'Todo el equipo', 12]],
-    5: [['08:30', 'Funcional en grupo', 'gym', 'Coach D', 6], ['10:00', 'Urbano familiar', 'dance', 'Coach C', 4], ['11:30', 'Taller coreográfico', 'dance', 'Coach B', 8], ['12:30', 'Fuerza open', 'gym', 'Coach A', 10]],
-  };
+  const GYM_SLOT = ['Sala de entrenamiento', '08:00', 'hasta 22:00', 'gym', 'Entra cuando quieras y sigue tu plan', 'Acceso libre'];
+  const DANCE_SLOT = ['Clase de danza', '— : —', 'por confirmar', 'dance', 'Salsa, bachata, electrónica y más', 'Clase grupal'];
+  const schedule = Object.fromEntries(DAYS.map((_, i) => [i, [GYM_SLOT, DANCE_SLOT]]));
 
   /* ---------- Render disciplinas ---------- */
   const track = $('#discTrack');
@@ -62,13 +56,13 @@
   daysEl.innerHTML = DAYS.map((d, i) => `<button class="day" role="tab" data-day="${i}" data-hover><b>${d}</b><span>${['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][i]}</span></button>`).join('');
   const renderSlots = (animate = true) => {
     $$('.day', daysEl).forEach(b => { const on = +b.dataset.day === curDay; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); });
-    const rows = schedule[curDay].filter(r => curFilter === 'all' || r[2] === curFilter);
-    slotsEl.innerHTML = rows.length ? rows.map(([t, name, type, coach, spots]) => `
+    const rows = schedule[curDay].filter(r => curFilter === 'all' || r[3] === curFilter);
+    slotsEl.innerHTML = rows.length ? rows.map(([name, t, t2, type, info, kind]) => `
       <div class="slot">
-        <span class="slot__time">${t}</span>
-        <span class="slot__name">${name}<small>${coach}</small></span>
+        <span class="slot__time">${t}<small>${t2}</small></span>
+        <span class="slot__name">${name}<small>${info}</small></span>
         <span class="slot__tag ${type === 'dance' ? 'slot__tag--dance' : ''}">${type === 'gym' ? 'Gym' : 'Danza'}</span>
-        <span class="slot__spots"><b>${spots}</b> cupos</span>
+        <span class="slot__spots">${kind}</span>
       </div>`).join('') : '<p class="slots__empty">No hay clases de este tipo este día.</p>';
     if (animated && animate) gsap.from($$('.slot', slotsEl), { y: 24, opacity: 0, duration: .6, stagger: .06, ease: 'power3.out' });
   };
@@ -169,7 +163,7 @@
     $$('[data-link]').forEach(a => a.classList.toggle('is-current', a.dataset.link === name));
     $('#pagerNow').textContent = pad2(i + 1);
     $('#pagerName').textContent = v.dataset.title;
-    document.title = (name === 'inicio' ? '' : v.dataset.title + ' · ') + 'GYM FORCES — Fuerza & Danza · Lima';
+    document.title = (name === 'inicio' ? '' : v.dataset.title + ' · ') + 'GYM FORCES — Gym & Danza · La Oroya';
     $('#nav').classList.remove('is-hidden');
   };
 
