@@ -106,7 +106,7 @@
             <td>${UI.badge(e)}</td>
             <td><div class="acts">
               <button class="b b--sm" data-plan="${s.id}">${e.key === 'pendiente' ? 'Activar' : 'Renovar'}</button>
-              ${canWeek ? `<button class="b b--ghost b--sm" data-week="${s.id}">Semana</button>` : ''}
+              ${canWeek ? `<button class="b b--ghost b--sm" data-week="${s.id}">Ejercicios y comida</button>` : ''}
               <a class="b b--wa b--sm b--icon" title="Enviar WhatsApp" target="_blank" rel="noopener" href="${waLink(s.telefono, waMsg(s))}">${UI.waIcon}</a>
               <button class="b b--ghost b--sm b--icon" title="Editar datos" data-edit="${s.id}">✎</button>
             </div></td></tr>`;
@@ -208,46 +208,125 @@
     dlgSocio.showModal();
   }
 
-  /* ---------- Editor de la semana del socio ---------- */
+  /* ---------- Editor de la semana del socio ----------
+     Cada día: título, ejercicios (sueltos o cargados desde una rutina),
+     indicación del día y alimentación. */
   const dlgWeek = UI.dialog('dlgWeek', 'dlg--wide');
-  let wk = null; // { socio, week, dirty }
+  let wk = null; // { socio, week, dirty, days, nota, isNew }
   async function openWeek(id, week) {
     const socio = data.socios.find(x => x.id === id);
     wk = { socio, week: week || D.iso(D.monday(new Date())), dirty: false };
     await renderWeek();
     if (!dlgWeek.open) dlgWeek.showModal();
   }
-  const emptyDay = () => ({ rutina_id: '', nota: '', comidas: Object.fromEntries(COMIDAS.map(([k]) => [k, ''])) });
+  const emptyMeals = () => Object.fromEntries(COMIDAS.map(([k]) => [k, '']));
+  const normDay = d => {
+    d = d || {};
+    const e = GF.entrenoDia(d, data.rutinas);
+    return {
+      titulo: e ? e.titulo : (d.titulo || ''),
+      items: e ? JSON.parse(JSON.stringify(e.items)) : [],
+      nota: d.nota || '',
+      comidas: { ...emptyMeals(), ...(d.comidas || {}) },
+    };
+  };
+  const areasDe = socio => socio.area === 'ambos' ? ['gym', 'danza'] : [socio.area];
 
   async function renderWeek(fill) {
     const { socio, week } = wk;
     const sem = fill || await GF.semanas.get(socio.id, week);
-    const dias = sem?.dias || {};
-    const monday = D.parse(week);
-    const rut = data.rutinas.filter(r => socio.area === 'ambos' || r.area === socio.area);
-    const opts = sel => `<option value="">— Descanso / libre —</option>${['gym', 'danza'].map(a => {
-      const g = rut.filter(r => r.area === a); return g.length ? `<optgroup label="${AREAS[a]}">${g.map(r => `<option value="${r.id}" ${r.id === sel ? 'selected' : ''}>${esc(r.nombre)}</option>`).join('')}</optgroup>` : '';
-    }).join('')}`;
+    wk.isNew = !sem || !!fill;
+    wk.nota = sem?.nota || '';
+    wk.days = {}; for (let i = 1; i <= 7; i++) wk.days[i] = normDay(sem?.dias?.[i]);
+    drawWeek();
+  }
 
+  function exOptions(socio, sel) {
+    const pool = data.ejercicios.filter(e => areasDe(socio).includes(e.area) || e.id === sel);
+    const groups = {}; pool.forEach(e => { const g = e.grupo || 'Otros'; (groups[g] = groups[g] || []).push(e); });
+    return Object.keys(groups).sort((a, b) => a.localeCompare(b)).map(g =>
+      `<optgroup label="${esc(g)}">${groups[g].map(e => `<option value="${e.id}" ${e.id === sel ? 'selected' : ''}>${esc(e.nombre)}</option>`).join('')}</optgroup>`).join('');
+  }
+
+  function dayItemsHtml(i) {
+    const d = wk.days[i], socio = wk.socio;
+    if (!d.items.length) return `<p class="small muted wk-rest">Sin ejercicios: el socio verá <b>día de descanso</b>.</p>`;
+    return `<div class="wk-items">${d.items.map((it, j) => {
+      const e = exById(it.ejercicio_id);
+      return `<div class="wk-it" data-j="${j}">
+        <div class="wk-it__img">${thumb(e)}</div>
+        <select class="input" data-k="ejercicio_id" aria-label="Ejercicio">${exOptions(socio, it.ejercicio_id)}</select>
+        <input class="input" data-k="series" value="${esc(it.series ?? '')}" placeholder="Series" aria-label="Series" />
+        <input class="input" data-k="reps" value="${esc(it.reps ?? '')}" placeholder="Reps" aria-label="Repeticiones" />
+        <input class="input" data-k="descanso" value="${esc(it.descanso ?? '')}" placeholder="Descanso" aria-label="Descanso" />
+        <div class="acts" style="flex-wrap:nowrap"><button type="button" class="b b--ghost b--sm b--icon" data-mv="-1" title="Subir">↑</button><button type="button" class="b b--ghost b--sm b--icon" data-mv="1" title="Bajar">↓</button><button type="button" class="b b--danger b--sm b--icon" data-rm title="Quitar">✕</button></div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+
+  function bindDay(i) {
+    const box = $(`.wk-day[data-i="${i}"]`, dlgWeek), d = wk.days[i];
+    const redraw = () => { $('.wk-day__list', box).innerHTML = dayItemsHtml(i); $('.wk-count', box).textContent = d.items.length ? `${d.items.length} ejercicio${d.items.length > 1 ? 's' : ''}` : 'Descanso'; bindDay(i); };
+    $$('.wk-it', box).forEach(row => {
+      const j = +row.dataset.j;
+      $$('[data-k]', row).forEach(inp => inp.onchange = inp.oninput = () => {
+        d.items[j][inp.dataset.k] = inp.value; wk.dirty = true;
+        if (inp.dataset.k === 'ejercicio_id') $('.wk-it__img', row).innerHTML = thumb(exById(inp.value));
+      });
+      $$('[data-mv]', row).forEach(b => b.onclick = () => { const k = j + +b.dataset.mv; if (k < 0 || k >= d.items.length) return; [d.items[j], d.items[k]] = [d.items[k], d.items[j]]; wk.dirty = true; redraw(); });
+      $('[data-rm]', row).onclick = () => { d.items.splice(j, 1); wk.dirty = true; redraw(); };
+    });
+    $('[data-add]', box).onclick = () => {
+      const pool = data.ejercicios.filter(e => areasDe(wk.socio).includes(e.area));
+      if (!pool.length) return toast('Primero sube ejercicios en la pestaña Ejercicios');
+      const last = d.items[d.items.length - 1];
+      d.items.push({ ejercicio_id: pool[0].id, series: last?.series || '3', reps: last?.reps || '10', descanso: last?.descanso || '60 s', nota: '' });
+      wk.dirty = true; redraw();
+      const sels = $$('.wk-it select', box); sels[sels.length - 1]?.focus();
+    };
+    $('[data-load]', box).onchange = ev => {
+      const r = rutById(ev.target.value); ev.target.value = '';
+      if (!r) return;
+      if (d.items.length && !confirm(`¿Reemplazar los ejercicios del ${DIAS[i - 1].toLowerCase()} por la rutina "${r.nombre}"?`)) return;
+      d.items = JSON.parse(JSON.stringify(r.items || []));
+      d.titulo = r.nombre; $(`[name="t${i}"]`, box).value = r.nombre;
+      wk.dirty = true; redraw();
+    };
+    $('[data-clear]', box).onclick = () => { if (!d.items.length) return; if (!confirm('¿Quitar todos los ejercicios de este día?')) return; d.items = []; wk.dirty = true; redraw(); };
+  }
+
+  function drawWeek() {
+    const { socio, week } = wk;
+    const monday = D.parse(week);
+    const rut = data.rutinas.filter(r => areasDe(socio).includes(r.area));
     dlgWeek.innerHTML = `
       <form method="dialog" id="fWeek">
         <div class="dlg__head">
           <h3>Semana de ${esc(socio.nombre.split(' ')[0])}</h3>
-          <button type="button" class="b b--ghost b--sm" data-wn="-1">←</button>
-          <span class="small" style="min-width:120px;text-align:center">${esc(UI.weekLabel(week))}${sem && !fill ? '' : ' <span class="muted">(nueva)</span>'}</span>
-          <button type="button" class="b b--ghost b--sm" data-wn="1">→</button>
+          <button type="button" class="b b--ghost b--sm" data-wn="-1" aria-label="Semana anterior">←</button>
+          <span class="small" style="min-width:120px;text-align:center">${esc(UI.weekLabel(week))}${wk.isNew ? ' <span class="muted">(nueva)</span>' : ''}</span>
+          <button type="button" class="b b--ghost b--sm" data-wn="1" aria-label="Semana siguiente">→</button>
           <button type="button" class="x" data-close>✕</button>
         </div>
         <div class="dlg__body">
-          <label class="field"><span>Nota para toda la semana (opcional)</span><textarea class="input" name="nota" rows="2" placeholder="Ej. Esta semana sube cargas en piernas. Duerme 8 horas.">${esc(sem?.nota || '')}</textarea></label>
+          <p class="small muted" style="margin-bottom:14px">Para cada día agrega los ejercicios uno por uno con <b>+ Ejercicio</b>, o carga una rutina guardada y ajústala. Abajo de cada día está su alimentación.</p>
+          <label class="field"><span>Nota para toda la semana (opcional)</span><textarea class="input" name="nota" rows="2" placeholder="Ej. Esta semana sube cargas en piernas. Duerme 8 horas.">${esc(wk.nota)}</textarea></label>
           ${[1, 2, 3, 4, 5, 6, 7].map(i => {
-            const d = { ...emptyDay(), ...(dias[i] || {}) }; d.comidas = { ...emptyDay().comidas, ...(d.comidas || {}) };
+            const d = wk.days[i];
             const filled = COMIDAS.some(([k]) => d.comidas[k]);
             return `<div class="wk-day" data-i="${i}">
-              <div class="wk-day__name">${DIAS[i - 1]}<small>${esc(D.fmt(D.add(monday, i - 1)))}</small></div>
-              <label class="field" style="margin:0"><span>Rutina</span><select class="input" name="r${i}">${opts(d.rutina_id)}</select></label>
-              <label class="field" style="margin:0"><span>Indicación del día</span><input class="input" name="n${i}" value="${esc(d.nota)}" placeholder="Opcional" /></label>
-              <details ${filled ? '' : ''}><summary>🍽 Alimentación del ${DIAS[i - 1].toLowerCase()} ${filled ? '· con recomendaciones' : ''}</summary>
+              <div class="wk-day__top">
+                <div class="wk-day__name">${DIAS[i - 1]}<small>${esc(D.fmt(D.add(monday, i - 1)))} · <span class="wk-count">${d.items.length ? `${d.items.length} ejercicio${d.items.length > 1 ? 's' : ''}` : 'Descanso'}</span></small></div>
+                <label class="field" style="margin:0"><span>Título del día</span><input class="input" name="t${i}" value="${esc(d.titulo)}" placeholder="Ej. Pierna, Pecho y tríceps…" /></label>
+                <label class="field" style="margin:0"><span>Cargar rutina guardada</span><select class="input" data-load><option value="">Elegir rutina…</option>${rut.map(r => `<option value="${r.id}">${esc(r.nombre)}</option>`).join('')}</select></label>
+              </div>
+              <div class="wk-day__list">${dayItemsHtml(i)}</div>
+              <div class="wk-day__btns">
+                <button type="button" class="b b--sm" data-add>+ Ejercicio</button>
+                <button type="button" class="b b--ghost b--sm" data-clear>Dejar como descanso</button>
+              </div>
+              <label class="field" style="margin:10px 0 0"><span>Indicación del día</span><input class="input" name="n${i}" value="${esc(d.nota)}" placeholder="Opcional. Ej. Sube 2.5 kg en sentadilla" /></label>
+              <details ${filled ? 'open' : ''}><summary>🍽 Alimentación del ${DIAS[i - 1].toLowerCase()} ${filled ? '· con recomendaciones' : ''}</summary>
                 <div class="wk-meals">${COMIDAS.map(([k, l]) => `<label class="field" style="margin:0"><span>${l}</span><textarea class="input" name="c${i}_${k}" rows="2">${esc(d.comidas[k])}</textarea></label>`).join('')}</div>
               </details>
             </div>`;
@@ -264,10 +343,19 @@
       </form>`;
 
     const f = $('#fWeek');
-    f.oninput = () => { wk.dirty = true; };
+    f.addEventListener('input', () => { wk.dirty = true; });
+    for (let i = 1; i <= 7; i++) bindDay(i);
     const collect = () => {
       const dias = {};
-      for (let i = 1; i <= 7; i++) dias[i] = { rutina_id: f['r' + i].value, nota: f['n' + i].value.trim(), comidas: Object.fromEntries(COMIDAS.map(([k]) => [k, f[`c${i}_${k}`].value.trim()])) };
+      for (let i = 1; i <= 7; i++) {
+        const d = wk.days[i];
+        dias[i] = {
+          titulo: f['t' + i].value.trim(),
+          items: d.items.filter(it => exById(it.ejercicio_id)),
+          nota: f['n' + i].value.trim(),
+          comidas: Object.fromEntries(COMIDAS.map(([k]) => [k, f[`c${i}_${k}`].value.trim()])),
+        };
+      }
       return { dias, nota: f.nota.value.trim() };
     };
     $$('[data-wn]', dlgWeek).forEach(b => b.onclick = async () => {
@@ -277,7 +365,7 @@
     $('#copyPrev').onclick = async () => {
       const prev = await GF.semanas.get(socio.id, D.iso(D.add(monday, -7)));
       if (!prev) return toast('No hay una semana anterior guardada');
-      wk.dirty = true; renderWeek({ ...prev, __copia: true }); toast('Copiada. Revisa y guarda.');
+      await renderWeek(prev); wk.dirty = true; toast('Copiada. Revisa y guarda.');
     };
     $('#copyMeals').onclick = () => {
       COMIDAS.forEach(([k]) => { const v = f[`c1_${k}`].value; for (let i = 2; i <= 7; i++) f[`c${i}_${k}`].value = v; });
@@ -291,7 +379,7 @@
         wk.dirty = false; toast('Semana guardada');
         if (mode === 'wa') {
           const n = socio.nombre.split(' ')[0];
-          window.open(waLink(socio.telefono, `Hola ${n} 💪 ya tienes tu plan de la semana del ${UI.weekLabel(week)} (rutinas y alimentación). Míralo aquí: ${pageUrl('cuenta.html')}`), '_blank', 'noopener');
+          window.open(waLink(socio.telefono, `Hola ${n} 💪 ya tienes tu plan de la semana del ${UI.weekLabel(week)} (ejercicios y alimentación). Míralo aquí: ${pageUrl('cuenta.html')}`), '_blank', 'noopener');
         }
         renderWeek();
       } catch (err) { alert(err.message); }
@@ -310,7 +398,7 @@
         <div class="chips">${[['todos', 'Todos'], ['gym', 'Gym'], ['danza', 'Danza']].map(([k, l]) => `<button class="chip ${st.exArea === k ? 'is-on' : ''}" data-a="${k}">${l}</button>`).join('')}</div>
         <div class="toolbar__right"><input class="input search" id="q" placeholder="Buscar…" value="${esc(st.exQ)}" /><button class="b" id="newEx">+ Nuevo ejercicio</button></div>
       </div>
-      <p class="small muted" style="margin-bottom:14px">Sube aquí la foto de cada ejercicio con su nombre. Todos los socios pueden ver esta biblioteca.</p>
+      <p class="small muted" style="margin-bottom:14px">Sube aquí la foto o GIF de cada ejercicio con su nombre. Todos los socios pueden ver esta biblioteca.</p>
       <div class="grid grid--4">${list.map(e => `
         <button class="ex-card" data-ex="${e.id}"><div class="ex-card__img">${thumb(e)}</div>
         <div class="ex-card__body"><h4>${esc(e.nombre)}</h4><span class="small muted">${esc(e.grupo || '')} · ${esc(AREAS[e.area] || '')}</span></div></button>`).join('') || '<div class="empty"><strong>No hay ejercicios</strong></div>'}</div>`;
@@ -332,7 +420,7 @@
           <div class="img-pick">
             <div class="img-pick__prev" id="prev">${thumb(e)}</div>
             <div>
-              <label class="field"><span>Foto (desde tu computadora o celular)</span><input class="input" type="file" accept="image/*" name="file" /></label>
+              <label class="field"><span>Foto o GIF (desde tu computadora o celular)</span><input class="input" type="file" accept="image/*,.gif" name="file" /></label>
               <label class="field"><span>…o enlace de la imagen</span><input class="input" name="url" value="${esc(e.imagen_url && !e.imagen_url.startsWith('data:') ? e.imagen_url : '')}" placeholder="https://…" /></label>
             </div>
           </div>
@@ -379,7 +467,7 @@
   function viewRutinas() {
     const v = $('#view');
     v.innerHTML = `
-      <div class="toolbar"><p class="small muted">Rutinas reutilizables. Luego las asignas a cada día en la <b>Semana</b> del socio. Todos los socios pueden verlas.</p>
+      <div class="toolbar"><p class="small muted">Rutinas reutilizables. Sirven como plantilla: en <b>Ejercicios y comida</b> de cada socio las cargas en un día y las ajustas. Todos los socios pueden verlas.</p>
         <div class="toolbar__right"><button class="b" id="newRut">+ Nueva rutina</button></div></div>
       <div class="grid">${data.rutinas.map(r => `
         <div class="rut" style="display:flex;align-items:center;gap:14px;padding:16px 20px;flex-wrap:wrap">

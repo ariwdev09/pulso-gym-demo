@@ -209,11 +209,21 @@ dialog.dlg::backdrop{background:rgba(2,4,8,.75);backdrop-filter:blur(4px)}
 .ex-detail__img{aspect-ratio:16/10;border-radius:16px;overflow:hidden;margin-bottom:18px}
 
 /* Editor de semana (admin) */
-.wk-day{display:grid;grid-template-columns:120px 1.2fr 1fr;gap:12px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.wk-day{padding:18px 0;border-bottom:1px solid var(--line)}
+.wk-day__top{display:grid;grid-template-columns:150px 1fr 1fr;gap:12px;align-items:end;margin-bottom:10px}
+.wk-day__list{margin-bottom:8px}
+.wk-rest{padding:10px 14px;border-radius:12px;background:var(--bg-2);box-shadow:inset 0 0 0 1px var(--line)}
+.wk-items{display:flex;flex-direction:column;gap:8px}
+.wk-it{display:grid;grid-template-columns:52px minmax(0,2.4fr) repeat(3,minmax(0,.8fr)) auto;gap:8px;align-items:center;padding:6px;border-radius:12px;background:var(--bg-2);box-shadow:inset 0 0 0 1px var(--line)}
+.wk-it__img{width:52px;height:52px;border-radius:10px;overflow:hidden;background:var(--bg)}
+.wk-it__img .thumb{width:100%;height:100%;object-fit:cover;display:block}
+.wk-it__img .noimg{width:100%;height:100%;font-size:8px;padding:4px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.wk-it .input{padding:9px 10px;font-size:14px}
+.wk-day__btns{display:flex;gap:8px;flex-wrap:wrap}
 .wk-day:last-child{border-bottom:0}
 .wk-day__name{font-weight:600}
 .wk-day__name small{display:block;color:var(--muted);font-weight:400}
-.wk-day details{grid-column:2/-1}
+.wk-day details{margin-top:10px}
 .wk-day details summary{cursor:pointer;color:var(--ice);font-size:13px;padding:4px 0}
 .wk-meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:8px}
 .wk-meals .input{min-height:56px;font-size:14px}
@@ -235,8 +245,11 @@ dialog.dlg::backdrop{background:rgba(2,4,8,.75);backdrop-filter:blur(4px)}
   .ex-row{grid-template-columns:64px 1fr}
   .ex-row__img{width:64px;height:64px}
   .ex-row__sets{grid-column:1/-1;justify-content:flex-start}
-  .wk-day{grid-template-columns:1fr}
-  .wk-day details{grid-column:auto}
+  .wk-day__top{grid-template-columns:1fr}
+  .wk-it{grid-template-columns:44px 1fr 1fr 1fr;}
+  .wk-it__img{width:44px;height:44px;grid-row:span 2}
+  .wk-it select{grid-column:2/-1}
+  .wk-it .acts{grid-column:1/-1;justify-content:flex-end}
   .it-head{display:none}
   .it-row{grid-template-columns:1fr 1fr 1fr;padding:10px;border-radius:12px;background:rgba(5,7,12,.4)}
   .it-row > :first-child{grid-column:1/-1}

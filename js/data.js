@@ -40,6 +40,16 @@
   };
   const AREAS = { gym: 'Gym', danza: 'Danza', ambos: 'Gym + Danza' };
 
+  /* Entrenamiento de un día de la semana.
+     Nuevo formato: { titulo, items:[{ejercicio_id, series, reps, descanso, nota}] }.
+     Formato anterior (solo rutina_id) se sigue leyendo desde la rutina. */
+  const entrenoDia = (d, rutinas) => {
+    if (!d) return null;
+    if (Array.isArray(d.items) && d.items.length) return { titulo: d.titulo || 'Entrenamiento', descripcion: '', items: d.items };
+    const r = d.rutina_id && (rutinas || []).find(x => x.id === d.rutina_id);
+    return r && (r.items || []).length ? { titulo: d.titulo || r.nombre, descripcion: r.descripcion || '', items: r.items } : null;
+  };
+
   /* ---------- WhatsApp (envío manual: abre WhatsApp con el texto listo) ---------- */
   const waNumber = tel => { let n = String(tel || '').replace(/\D/g, ''); if (n.length === 9) n = '51' + n; return n; };
   const waLink = (tel, text) => `https://wa.me/${waNumber(tel)}${text ? '?text=' + encodeURIComponent(text) : ''}`;
@@ -146,10 +156,12 @@
       async saveEjercicio(e) { requireAdmin(); return upsert(db.ejercicios, e); },
       async deleteEjercicio(id) { requireAdmin(); del(db.ejercicios, id); },
       async uploadImagen(file) {
-        // En demo la imagen se reduce y se guarda dentro del navegador
+        // En demo la imagen se reduce y se guarda dentro del navegador.
+        // Los GIF se guardan tal cual para no perder la animación.
         return await new Promise((res, rej) => {
           const img = new Image(), rd = new FileReader();
-          rd.onload = () => { img.src = rd.result; }; rd.onerror = rej;
+          const isGif = file.type === 'image/gif';
+          rd.onload = () => { if (isGif) res(rd.result); else img.src = rd.result; }; rd.onerror = rej;
           img.onload = () => { const s = Math.min(1, 640 / img.width); const c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .75)); };
           rd.readAsDataURL(file);
         });
@@ -235,7 +247,7 @@
 
   const engine = sb || demo;
   window.GF = {
-    mode: sb ? 'supabase' : 'demo', cfg, esc, D, DIAS, COMIDAS, AREAS, estadoDe, waLink, pageUrl,
+    mode: sb ? 'supabase' : 'demo', cfg, esc, D, DIAS, COMIDAS, AREAS, estadoDe, entrenoDia, waLink, pageUrl,
     ...engine,
     resetDemo: () => { demo.reset(); location.reload(); },
   };

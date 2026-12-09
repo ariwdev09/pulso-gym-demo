@@ -180,8 +180,8 @@
     const dias = sem?.dias || {};
 
     const dayBtn = i => {
-      const date = D.add(monday, i - 1), d = dias[i] || {}, r = rutById(d.rutina_id);
-      const what = r ? esc(r.nombre) : (sem ? (d.nota ? 'Descanso · ver nota' : 'Descanso') : '—');
+      const date = D.add(monday, i - 1), d = dias[i] || {}, r = GF.entrenoDia(d, cat.rutinas);
+      const what = r ? esc(r.titulo) : (sem ? (d.nota ? 'Descanso · ver nota' : 'Descanso') : '—');
       return `<button class="wday ${D.iso(date) === todayIso ? 'is-today' : ''} ${state.day === i ? 'is-sel' : ''}" data-day="${i}">
         <span class="wday__name">${DIAS[i - 1].slice(0, 3)}</span><span class="wday__num">${date.getDate()}</span>
         <span class="wday__what ${r ? '' : 'wday__what--rest'}">${what}</span></button>`;
@@ -210,7 +210,7 @@
 
   function dayPanel(dias) {
     const p = $('#dayPanel'); if (!p) return;
-    const d = dias[state.day] || {}, r = rutById(d.rutina_id);
+    const d = dias[state.day] || {}, r = GF.entrenoDia(d, cat.rutinas);
     const date = D.add(D.parse(state.week), state.day - 1);
     const comidas = d.comidas || {};
     const hayComida = COMIDAS.some(([k]) => (comidas[k] || '').trim());
@@ -222,7 +222,7 @@
         </div>
         ${d.nota ? `<div class="coach-note"><span>📝</span><div><b>Indicación del día</b>${esc(d.nota)}</div></div>` : ''}
         ${state.sub === 'entreno'
-          ? (r ? `<div><p class="small muted" style="margin-bottom:10px">${esc(r.nombre)}${r.descripcion ? ' · ' + esc(r.descripcion) : ''}</p>${exList(r)}</div>`
+          ? (r ? `<div><p class="small muted" style="margin-bottom:10px">${esc(r.titulo)}${r.descripcion ? ' · ' + esc(r.descripcion) : ''}</p>${exList(r)}</div>`
                : `<div class="empty"><strong>Día de descanso</strong>Recupera, hidrátate y duerme bien.</div>`)
           : (hayComida ? `<div class="meals">${COMIDAS.map(([k, l]) => (comidas[k] || '').trim() ? `<div class="meal"><b>${l}</b>${esc(comidas[k])}</div>` : '').join('')}</div>
                <p class="disclaimer">Recomendaciones generales de tu entrenador. Para un plan nutricional personalizado consulta a un nutricionista.</p>`
