@@ -58,35 +58,25 @@
   /* =========================================================
      MOTOR DEMO (localStorage)
      ========================================================= */
-  const KEY = 'gymforces_demo_v2';
+  const KEY = 'gymforces_demo_v3';
   const seed = () => {
     const t = D.today();
     const ex = (nombre, grupo, area, descripcion) => ({ id: uid(), nombre, grupo, area, descripcion, imagen_url: '', created_at: new Date().toISOString() });
+    // Catálogo real (ejercicios/catalogo.js) + ejemplos de danza
     const ejercicios = [
-      ex('Sentadilla con barra', 'Piernas', 'gym', 'Pies al ancho de hombros, espalda neutra. Baja controlado hasta que la cadera pase la rodilla y sube empujando el piso.'),
-      ex('Peso muerto', 'Espalda baja', 'gym', 'Barra pegada a las piernas, abdomen firme. Empuja con las piernas y extiende la cadera al final.'),
-      ex('Press de banca', 'Pecho', 'gym', 'Escápulas juntas, barra baja a la parte media del pecho y sube en línea recta.'),
-      ex('Remo con barra', 'Espalda', 'gym', 'Torso inclinado a 45°, lleva la barra al ombligo apretando la espalda.'),
-      ex('Press militar', 'Hombros', 'gym', 'De pie, glúteos y abdomen firmes. Empuja la barra por encima de la cabeza.'),
-      ex('Dominadas', 'Espalda', 'gym', 'Agarre prono, sube hasta que la barbilla pase la barra. Usa banda si lo necesitas.'),
-      ex('Zancadas', 'Piernas', 'gym', 'Paso largo, ambas rodillas a 90°. Alterna piernas.'),
-      ex('Hip thrust', 'Glúteos', 'gym', 'Espalda apoyada en banco, empuja la cadera hacia arriba y aprieta glúteos arriba.'),
-      ex('Curl de bíceps', 'Brazos', 'gym', 'Codos pegados al cuerpo, sube sin balancearte.'),
-      ex('Fondos de tríceps', 'Brazos', 'gym', 'En banco o paralelas, baja hasta 90° de codo y sube.'),
-      ex('Plancha', 'Core', 'gym', 'Antebrazos en el piso, cuerpo en línea recta. Mantén el tiempo indicado.'),
-      ex('Burpees', 'Cardio', 'gym', 'Sentadilla, plancha, flexión, salto. Ritmo constante.'),
+      ...(window.GF_CATALOGO || []).map(e => ({ ...e, created_at: new Date().toISOString() })),
       ex('Paso básico de salsa', 'Salsa', 'danza', 'Tiempos 1-2-3, 5-6-7. Peso en la parte delantera del pie.'),
       ex('Giro derecho', 'Salsa', 'danza', 'Prepara en el 5, gira en 6-7 con la mirada fija (spotting).'),
       ex('Paso básico de bachata', 'Bachata', 'danza', 'Tres pasos y toque en el 4. Rodillas sueltas y cadera relajada.'),
       ex('Bounce electrónico', 'Electrónica', 'danza', 'Rebote en rodillas al ritmo del beat, brazos sueltos y mucha energía.'),
     ];
-    const byName = n => ejercicios.find(e => e.nombre === n).id;
+    const byName = n => (ejercicios.find(e => e.nombre === n) || ejercicios[0]).id;
     const it = (n, series, reps, descanso, nota = '') => ({ ejercicio_id: byName(n), series, reps, descanso, nota });
     const rutinas = [
-      { id: uid(), nombre: 'Pierna A', area: 'gym', descripcion: 'Fuerza de tren inferior.', items: [it('Sentadilla con barra', 4, '8-10', '90 s'), it('Zancadas', 3, '10 c/pierna', '60 s'), it('Hip thrust', 3, '12', '60 s'), it('Plancha', 3, '40 s', '30 s')] },
-      { id: uid(), nombre: 'Empuje: pecho, hombro y tríceps', area: 'gym', descripcion: 'Día de empuje.', items: [it('Press de banca', 4, '8', '90 s'), it('Press militar', 3, '10', '75 s'), it('Fondos de tríceps', 3, '12', '60 s')] },
-      { id: uid(), nombre: 'Tracción: espalda y bíceps', area: 'gym', descripcion: 'Día de tirón.', items: [it('Dominadas', 4, '6-8', '90 s'), it('Remo con barra', 4, '10', '75 s'), it('Curl de bíceps', 3, '12', '60 s')] },
-      { id: uid(), nombre: 'Full body principiante', area: 'gym', descripcion: 'Para las primeras semanas.', items: [it('Sentadilla con barra', 3, '10', '90 s', 'Peso ligero, técnica primero'), it('Press de banca', 3, '10', '90 s'), it('Remo con barra', 3, '10', '75 s'), it('Burpees', 3, '10', '45 s')] },
+      { id: uid(), nombre: 'Pierna A', area: 'gym', descripcion: 'Fuerza de tren inferior.', items: [it('Sentadilla con barra', 4, '8-10', '90 s'), it('Zancadas con mancuernas', 3, '10 c/pierna', '60 s'), it('Empuje de cadera con barra', 3, '12', '60 s'), it('Plancha', 3, '40 s', '30 s')] },
+      { id: uid(), nombre: 'Empuje: pecho, hombro y tríceps', area: 'gym', descripcion: 'Día de empuje.', items: [it('Press de banca con barra', 4, '8', '90 s'), it('Press militar de pie', 3, '10', '75 s'), it('Fondos en banco', 3, '12', '60 s')] },
+      { id: uid(), nombre: 'Tracción: espalda y bíceps', area: 'gym', descripcion: 'Día de tirón.', items: [it('Dominadas', 4, '6-8', '90 s'), it('Remo inclinado con barra agarre prono', 4, '10', '75 s'), it('Curl con barra', 3, '12', '60 s')] },
+      { id: uid(), nombre: 'Full body principiante', area: 'gym', descripcion: 'Para las primeras semanas.', items: [it('Sentadilla con barra', 3, '10', '90 s', 'Peso ligero, técnica primero'), it('Press de banca con barra', 3, '10', '90 s'), it('Remo inclinado con barra agarre prono', 3, '10', '75 s'), it('Escalador', 3, '10', '45 s')] },
       { id: uid(), nombre: 'Salsa: repaso', area: 'danza', descripcion: 'Repaso en casa de lo visto en clase, 20 minutos.', items: [it('Paso básico de salsa', 3, '2 min', '30 s'), it('Giro derecho', 4, '8 giros', '30 s', 'Frente al espejo')] },
       { id: uid(), nombre: 'Bachata y electrónica: repaso', area: 'danza', descripcion: 'Repaso en casa de lo visto en clase.', items: [it('Paso básico de bachata', 3, '2 min', '30 s'), it('Bounce electrónico', 3, '1 canción', '30 s')] },
     ];

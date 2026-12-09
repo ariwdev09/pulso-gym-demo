@@ -10,6 +10,7 @@ Hoy la web funciona en **modo demostración**: cada persona que la abre ve datos
 ## 2. Crear las tablas
 1. En el menú izquierdo: **SQL Editor** → **New query**.
 2. Copia todo el contenido de [`supabase/schema.sql`](supabase/schema.sql), pégalo y pulsa **Run**. Debe decir "Success".
+3. Abre otra **New query**, pega el contenido de [`supabase/ejercicios.sql`](supabase/ejercicios.sql) y pulsa **Run**. Así se cargan de una vez todos los ejercicios con su nombre en español y su GIF (los GIF están en la carpeta `ejercicios/` de la web, no ocupan espacio en Supabase).
 
 ## 3. Configurar el inicio de sesión
 En **Authentication → Sign In / Providers → Email**:
