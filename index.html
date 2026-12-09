@@ -5,20 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GYM FOREVER — Gym & Danza · La Oroya</title>
   <meta name="description" content="Gym Forever es un gimnasio con clase de danza en Yauli, La Oroya. Gym de lunes a viernes de 8:00 a 22:00 y danza de lunes a sábado en tres turnos. Tu entrenador arma tu plan semanal y lo ves en la web." />
-  <meta name="theme-color" content="#05070C" />
+  <meta name="theme-color" content="#080705" />
+  <link rel="icon" type="image/png" href="img/favicon.png" />
+  <link rel="apple-touch-icon" href="img/icon-180.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
 
   <!-- ============ PRELOADER ============ -->
   <div class="loader" id="loader" aria-hidden="true">
     <div class="loader__inner">
-      <div class="loader__word">
-        <span>F</span><span>O</span><span>R</span><span>E</span><span>V</span><span>E</span><span>R</span>
+      <div class="loader__glow"></div>
+      <div class="loader__logo">
+        <img src="img/logo.webp" alt="" width="900" height="417" fetchpriority="high" />
+        <i class="loader__shine"></i>
       </div>
+      <p class="loader__tag">Gym &amp; danza · Yauli, La Oroya</p>
       <div class="loader__bar"><i></i></div>
       <div class="loader__count"><span id="loaderCount">0</span>%</div>
     </div>
@@ -38,10 +43,7 @@
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
     <a href="#inicio" class="nav__logo" aria-label="Gym Forever inicio">
-      <svg viewBox="0 0 40 40" class="nav__mark" aria-hidden="true">
-        <path d="M2 20h8l4-12 6 24 5-16 3 4h10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <span>GYM FOREVER</span>
+      <img src="img/logo-sm.webp" alt="Gym Forever" class="nav__img" width="240" height="111" />
     </a>
     <nav class="nav__links" aria-label="Principal">
       <a href="#mundos" data-link="mundos" data-hover>Mundos</a>
@@ -80,7 +82,7 @@
     <!-- ============ HERO ============ -->
     <section class="hero" id="hero">
       <div class="hero__media">
-        <div class="ph ph--hero" data-label="HERO · Video/foto entrenamiento + danza · 1920×1080"></div>
+        <div class="ph ph--hero"><img src="img/hero-forever.webp" alt="" /></div>
         <div class="hero__veil"></div>
       </div>
 
@@ -114,7 +116,7 @@
       <div class="hero__badge" aria-hidden="true">
         <svg viewBox="0 0 120 120">
           <defs><path id="circ" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs>
-          <text><textPath href="#circ">PRIMERA CLASE GRATIS · PRIMERA CLASE GRATIS · </textPath></text>
+          <text><textPath href="#circ" textLength="284" lengthAdjust="spacing">PRIMERA CLASE GRATIS · TU PRIMERA VEZ · </textPath></text>
         </svg>
         <b>01</b>
       </div>
@@ -523,6 +525,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="main.js?v=8"></script>
+  <script src="main.js?v=9"></script>
 </body>
 </html>

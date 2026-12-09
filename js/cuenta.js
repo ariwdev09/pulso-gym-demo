@@ -40,7 +40,7 @@
       <header class="app-top">${UI.logo}<div class="app-top__right"><a href="index.html">← Volver a la web</a></div></header>
       <section class="auth">
         <div class="auth__art">
-          <div class="ph" data-label="Foto entrenamiento · 1200×1400"></div>
+          <div class="ph"><img src="img/hero-forever.webp" alt="" style="filter:brightness(.55)" /></div>
           <h1>Tu semana,<br/><em>tu plan.</em></h1>
           <p>Entra a tu cuenta para ver las rutinas y la alimentación que tu entrenador preparó para ti, y cuándo vence tu plan.</p>
           <ul><li>Rutina de cada día con fotos</li><li>Recomendaciones de alimentación</li><li>Aviso antes de que venza tu plan</li></ul>

@@ -184,8 +184,32 @@
 
   /* ---------- Sin animaciones: cambio de vista directo ---------- */
   const loader = $('#loader');
+  const loaderCount = $('#loaderCount');
+  // Pantalla de carga con el logo. Se muestra siempre; si el sistema pide
+  // "reducir movimiento", es una versión suave (solo aparece y se desvanece).
+  function loaderTimeline(soft) {
+    const count = { v: 0 };
+    const tl = gsap.timeline();
+    gsap.set('.loader__logo', soft ? { opacity: 0 } : { opacity: 0, scale: .8, filter: 'blur(14px)' });
+    gsap.set(['.loader__tag', '.loader__bar', '.loader__count'], { opacity: 0, y: soft ? 0 : 14 });
+    tl.to('.loader__glow', { opacity: 1, duration: 1.2, ease: 'power2.out' }, 0)
+      .to('.loader__logo', soft ? { opacity: 1, duration: .8 } : { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 1.3, ease: 'expo.out' }, 0)
+      .to(['.loader__tag', '.loader__bar', '.loader__count'], { opacity: 1, y: 0, duration: .7, stagger: .08, ease: 'power3.out' }, .35)
+      .to('.loader__bar i', { scaleX: 1, duration: 1.7, ease: 'power2.inOut' }, .5)
+      .to(count, { v: 100, duration: 1.7, ease: 'power2.inOut', onUpdate: () => loaderCount.textContent = Math.round(count.v) }, .5);
+    if (!soft) {
+      tl.fromTo('.loader__shine', { xPercent: -130 }, { xPercent: 130, duration: 1.2, ease: 'power2.inOut' }, 1.1)
+        .to('.loader__logo', { scale: 1.05, duration: .35, ease: 'power2.out' }, '>-0.1')
+        .to('.loader__logo', { scale: 1, duration: .5, ease: 'expo.out' });
+    }
+    tl.to(['.loader__tag', '.loader__bar', '.loader__count'], { opacity: 0, y: soft ? 0 : -10, duration: .4, stagger: .04, ease: 'power2.in' }, '+=.15');
+    return tl;
+  }
   if (!animated) {
-    loader.remove(); document.body.classList.remove('is-loading');
+    if (hasGSAP) loaderTimeline(true)
+      .to(loader, { opacity: 0, duration: .5 })
+      .add(() => { loader.remove(); document.body.classList.remove('is-loading'); });
+    else { loader.remove(); document.body.classList.remove('is-loading'); }
     $$('[data-count]').forEach(el => el.textContent = el.dataset.count);
     $$('.bento__cell').forEach(c => c.classList.add('is-in'));
     let rIdx = 0; const rots = $$('.rot');
@@ -275,7 +299,7 @@
         .fromTo('.reveal__l--1', { x: '-30vw' }, { x: 0, ease: 'none' }, 0)
         .fromTo('.reveal__l--2', { x: '30vw' }, { x: 0, ease: 'none' }, 0)
         .fromTo('.reveal__l--3', { x: '-20vw' }, { x: 0, ease: 'none' }, 0)
-        .fromTo('.reveal__veil', { background: 'rgba(5,7,12,.35)' }, { background: 'rgba(5,7,12,.6)', ease: 'none' }, .5);
+        .fromTo('.reveal__veil', { background: 'rgba(8,7,5,.35)' }, { background: 'rgba(8,7,5,.6)', ease: 'none' }, .5);
     },
     disciplinas(v) {
       gsap.from('.dcard', { y: 100, opacity: 0, duration: 1.1, stagger: .06, delay: .25, ease: 'expo.out' });
@@ -368,14 +392,11 @@
   };
 
   /* ---------- Loader ---------- */
-  const count = { v: 0 };
   const startName = nameFromHash();
   gsap.set('.nav', { yPercent: -100 });
-  gsap.timeline()
-    .to('.loader__word span', { y: 0, duration: 1, stagger: .07, ease: 'expo.out' })
-    .to('.loader__bar i', { scaleX: 1, duration: 1.6, ease: 'power2.inOut' }, 0.2)
-    .to(count, { v: 100, duration: 1.6, ease: 'power2.inOut', onUpdate: () => $('#loaderCount').textContent = Math.round(count.v) }, 0.2)
-    .to('.loader__word span', { y: '-105%', duration: .7, stagger: .05, ease: 'expo.in' }, '+=.15')
+  loaderTimeline(false)
+    .to('.loader__logo', { scale: .92, opacity: 0, filter: 'blur(8px)', duration: .6, ease: 'expo.in' }, '-=.2')
+    .to('.loader__glow', { opacity: 0, duration: .6 }, '<')
     .add(() => { history.replaceState(null, '', startName === 'inicio' && !location.hash ? location.pathname + location.search : '#' + startName); mountView(startName); })
     .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' })
     .to('.nav', { yPercent: 0, duration: 1, ease: 'expo.out', clearProps: 'transform' }, '-=.4')
@@ -400,7 +421,7 @@
     if (rotatorOn) return; rotatorOn = true;
     const rots = $$('.rot'); let i = 0;
     rots.forEach(r => r.classList.remove('is-active'));
-    rots.forEach((r, k) => gsap.set(r, { yPercent: k ? 100 : 0, opacity: k ? 0 : 1 }));
+    rots.forEach((r, k) => gsap.set(r, { y: 0, yPercent: k ? 100 : 0, opacity: k ? 0 : 1 }));
     setInterval(() => {
       const a = rots[i]; i = (i + 1) % rots.length; const b = rots[i];
       gsap.to(a, { yPercent: -100, opacity: 0, duration: .8, ease: 'expo.inOut' });
