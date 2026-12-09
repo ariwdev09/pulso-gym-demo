@@ -21,11 +21,11 @@ En **Authentication → URL Configuration**:
 - **Site URL**: la dirección de la web (por ahora `https://ariwdev09.github.io/pulso-gym-demo/`; luego el dominio propio).
 
 ## 4. Poner las claves en la web
-En **Project Settings → API** copia:
-- **Project URL** → en `config.js`, en `supabaseUrl`
-- **anon public key** → en `config.js`, en `supabaseAnonKey`
+En **Project Settings → API Keys** (en algunas cuentas aparece como **Project Settings → API**) copia:
+- **Project URL** (empieza con `https://` y termina en `.supabase.co`) → en `config.js`, en `supabaseUrl`
+- **Publishable key** (empieza con `sb_publishable_`) o, si tu panel muestra la versión anterior, la **anon public key** (empieza con `eyJ`) → en `config.js`, en `supabaseAnonKey`
 
-Esta clave es pública por diseño: la seguridad la dan las reglas del paso 2. **Nunca** pongas la clave `service_role`.
+Esta clave es pública por diseño: la seguridad la dan las reglas del paso 2. **Nunca** pongas la **Secret key** ni la `service_role`, ni la contraseña de la base de datos.
 
 Cambia también `whatsappGym` por el número real del gimnasio (con 51 adelante).
 
@@ -40,14 +40,14 @@ Cambia también `whatsappGym` por el número real del gimnasio (con 51 adelante)
 ## 6. Cargar el contenido
 Desde el panel (sin tocar código):
 - **Planes**: revisa nombres, precios y duración.
-- **Ejercicios**: sube cada foto con su nombre.
-- **Rutinas**: arma las rutinas con esos ejercicios.
-- **Socios**: activa a los que se registren y arma su **Semana**.
+- **Ejercicios**: ya vienen cargados (paso 2.3). Desde aquí puedes corregir nombres o agregar nuevos.
+- **Rutinas** (opcional): plantillas para cargar rápido un día.
+- **Socios**: activa a los que se registren y arma sus **Ejercicios y comida** de cada semana.
 
 ## Dónde están los datos
 - Todo queda en Supabase (servidor en São Paulo). El dueño los ve desde el **panel de la web**. Tú, como desarrollador, también puedes verlos en Supabase → **Table Editor**.
 - Las contraseñas se guardan cifradas: nadie puede leerlas.
-- Cada socio solo puede ver su propio perfil y sus semanas.
+- Cada socio solo puede ver su propio perfil y sus semanas, y solo si su plan está vigente.
 - El panel tiene el botón **Descargar Excel (CSV)** con la lista de socios.
 
 ## Costos
