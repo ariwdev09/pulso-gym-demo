@@ -1,5 +1,5 @@
 /* =========================================================
-   GYM FORCES — interacciones y animaciones
+   GYM FOREVER — interacciones y animaciones
    Cada sección es una vista independiente: solo se cambia de
    sección con los botones (menú o "Siguiente").
    GSAP + ScrollTrigger + Lenis (smooth scroll dentro de cada vista)
@@ -18,11 +18,11 @@
 
   /* ---------- Datos: disciplinas ---------- */
   const disciplines = [
-    { n: '01', name: 'Peso libre', type: 'gym', desc: 'Mancuernas, barras y discos para trabajar tu fuerza siguiendo tu plan de la semana.', dur: '8:00–22:00', lvl: 'Acceso libre' },
-    { n: '02', name: 'Clase de danza', type: 'dance', desc: 'Una sola clase, muchos ritmos: salsa, bachata, electrónica y más. Tu profe baila contigo y te impulsa a crecer.', dur: 'Lun–Sáb', lvl: 'Todos los niveles' },
-    { n: '03', name: 'Máquinas', type: 'gym', desc: 'Máquinas guiadas para cada grupo muscular. Ideales si estás empezando.', dur: '8:00–22:00', lvl: 'Acceso libre' },
+    { n: '01', name: 'Peso libre', type: 'gym', desc: 'Mancuernas, barras y discos para trabajar tu fuerza siguiendo tu plan de la semana.', dur: 'Lun–Vie 8–22 h', lvl: 'Acceso libre' },
+    { n: '02', name: 'Clase de danza', type: 'dance', desc: 'Una sola clase, muchos ritmos: salsa, bachata, electrónica y más. Tu profe baila contigo y te impulsa a crecer.', dur: 'Lun–Sáb · 3 turnos', lvl: 'Todos los niveles' },
+    { n: '03', name: 'Máquinas', type: 'gym', desc: 'Máquinas guiadas para cada grupo muscular. Ideales si estás empezando.', dur: 'Lun–Vie 8–22 h', lvl: 'Acceso libre' },
     { n: '04', name: 'Tu plan semanal', type: 'gym', desc: 'Tu entrenador arma tus rutinas por semanas y las ves en la web, día por día, con fotos.', dur: 'En la web', lvl: 'Cada semana' },
-    { n: '05', name: 'Cardio', type: 'gym', desc: 'Calienta, quema y mejora tu resistencia antes o después de tu rutina.', dur: '8:00–22:00', lvl: 'Acceso libre' },
+    { n: '05', name: 'Cardio', type: 'gym', desc: 'Calienta, quema y mejora tu resistencia antes o después de tu rutina.', dur: 'Lun–Vie 8–22 h', lvl: 'Acceso libre' },
     { n: '06', name: 'Asesoría inicial', type: 'gym', desc: 'El primer día te damos consejos de técnica y te explicamos cómo seguir tu plan.', dur: 'Primer día', lvl: 'Incluida' },
   ];
 
@@ -30,8 +30,10 @@
   // [nombre, hora, nota de hora, tipo, detalle, modalidad]
   const DAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
   const GYM_SLOT = ['Sala de entrenamiento', '08:00', 'hasta 22:00', 'gym', 'Entra cuando quieras y sigue tu plan', 'Acceso libre'];
-  const DANCE_SLOT = ['Clase de danza', '— : —', 'por confirmar', 'dance', 'Salsa, bachata, electrónica y más', 'Clase grupal'];
-  const schedule = Object.fromEntries(DAYS.map((_, i) => [i, [GYM_SLOT, DANCE_SLOT]]));
+  const dance = (t, fin, turno) => ['Clase de danza · ' + turno, t, 'hasta ' + fin, 'dance', 'Salsa, bachata, electrónica y más', 'Clase grupal'];
+  const DANCE = [dance('09:00', '11:00', 'mañana'), dance('17:00', '19:00', 'tarde'), dance('19:00', '21:00', 'noche')];
+  // Gym: lunes a viernes. Danza: lunes a sábado (3 turnos). Sábado sin gym.
+  const schedule = Object.fromEntries(DAYS.map((_, i) => [i, i < 5 ? [GYM_SLOT, ...DANCE] : DANCE]));
 
   /* ---------- Render disciplinas ---------- */
   const track = $('#discTrack');
@@ -63,7 +65,7 @@
         <span class="slot__name">${name}<small>${info}</small></span>
         <span class="slot__tag ${type === 'dance' ? 'slot__tag--dance' : ''}">${type === 'gym' ? 'Gym' : 'Danza'}</span>
         <span class="slot__spots">${kind}</span>
-      </div>`).join('') : '<p class="slots__empty">No hay clases de este tipo este día.</p>';
+      </div>`).join('') : `<p class="slots__empty">${curFilter === 'gym' ? 'Los sábados el gym está cerrado. Ese día solo hay clases de danza.' : 'No hay clases de este tipo este día.'}</p>`;
     if (animated && animate) gsap.from($$('.slot', slotsEl), { y: 24, opacity: 0, duration: .6, stagger: .06, ease: 'power3.out' });
   };
   daysEl.addEventListener('click', e => { const b = e.target.closest('.day'); if (!b) return; curDay = +b.dataset.day; renderSlots(); });
@@ -163,7 +165,7 @@
     $$('[data-link]').forEach(a => a.classList.toggle('is-current', a.dataset.link === name));
     $('#pagerNow').textContent = pad2(i + 1);
     $('#pagerName').textContent = v.dataset.title;
-    document.title = (name === 'inicio' ? '' : v.dataset.title + ' · ') + 'GYM FORCES — Gym & Danza · La Oroya';
+    document.title = (name === 'inicio' ? '' : v.dataset.title + ' · ') + 'GYM FOREVER — Gym & Danza · La Oroya';
     $('#nav').classList.remove('is-hidden');
   };
 

@@ -1,5 +1,5 @@
 /* =========================================================
-   GYM FORCES — configuración
+   GYM FOREVER — configuración
    Mientras supabaseUrl esté vacío, la web funciona en MODO DEMO
    (los datos se guardan solo en el navegador de quien la abre).
    Para conectar la base de datos real, ver SETUP.md.

@@ -1,5 +1,5 @@
 /* =========================================================
-   GYM FORCES — Zona de socios (cuenta.html)
+   GYM FOREVER — Zona de socios (cuenta.html)
    Registro / ingreso, aviso de vencimiento, Mi semana,
    biblioteca de ejercicios, rutinas y datos del plan.
    ========================================================= */
@@ -21,7 +21,10 @@
     const s = await GF.auth.session().catch(() => null);
     if (!s || !s.profile) return renderAuth();
     me = s.profile;
-    const [ejercicios, rutinas, planes] = await Promise.all([GF.catalog.ejercicios(), GF.catalog.rutinas(), GF.catalog.planes()]);
+    // Solo un socio con plan vigente recibe ejercicios y rutinas (la base de datos aplica la misma regla)
+    const ok = puedeVer();
+    const [ejercicios, rutinas, planes] = await Promise.all([ok ? GF.catalog.ejercicios() : [], ok ? GF.catalog.rutinas() : [], GF.catalog.planes()]);
+    if (!ok && state.tab !== 'plan') state.tab = 'semana';
     cat = { ejercicios, rutinas, planes };
     state.area = me.area === 'ambos' ? 'todos' : me.area;
     renderApp();
@@ -59,7 +62,7 @@
                 <label><input type="radio" name="area" value="ambos" /><span>Gym + Danza</span></label>
               </div>
             </div>
-            <label class="check"><input type="checkbox" name="ok" required /> Acepto que Gym Forces guarde mis datos para gestionar mi membresía y contactarme por WhatsApp.</label>
+            <label class="check"><input type="checkbox" name="ok" required /> Acepto que Gym Forever guarde mis datos para gestionar mi membresía y contactarme por WhatsApp.</label>
             <button class="b" style="width:100%;height:48px">Crear mi cuenta</button>
             <p class="msg ${msg ? 'msg--err' : ''}" id="authMsg">${esc(msg)}</p>
             <p class="small muted">Después de registrarte, el administrador activará tu cuenta cuando confirme tu pago.</p>
@@ -119,6 +122,18 @@
   /* =========================================================
      ZONA DEL SOCIO
      ========================================================= */
+  const puedeVer = () => ['activo', 'por_vencer'].includes(estadoDe(me).key);
+  function lockedView() {
+    const st = estadoDe(me);
+    const T = {
+      pendiente: ['Tu cuenta aún no está activa', 'Cuando el gimnasio confirme tu pago y active tu plan, aquí verás tu semana, todos los ejercicios, las rutinas y tu alimentación.'],
+      vencido: ['Tu plan venció', 'Renueva tu plan para volver a ver tu semana, los ejercicios, las rutinas y tu alimentación.'],
+      suspendido: ['Tu cuenta está suspendida', 'Comunícate con el gimnasio para más información.'],
+    }[st.key] || ['Contenido no disponible', ''];
+    $('#view').innerHTML = `<div class="locked"><div style="font-size:34px;margin-bottom:8px">🔒</div><strong>${esc(T[0])}</strong><p class="muted">${esc(T[1])}</p>
+      <p style="margin-top:16px"><button class="b b--ghost" data-go-plan>Ver mi plan y precios</button></p></div>`;
+    $('[data-go-plan]').onclick = () => { state.tab = 'plan'; renderApp(); };
+  }
   function statusBanner() {
     const st = estadoDe(me);
     const plan = cat.planes.find(p => p.id === me.plan_id);
@@ -136,7 +151,8 @@
 
   function renderApp() {
     const first = me.nombre.split(' ')[0];
-    const tabs = [['semana', 'Mi semana'], ['ejercicios', 'Ejercicios'], ['rutinas', 'Rutinas'], ['plan', 'Mi plan']];
+    const lock = puedeVer() ? '' : ' 🔒';
+    const tabs = [['semana', 'Mi semana' + lock], ['ejercicios', 'Ejercicios' + lock], ['rutinas', 'Rutinas' + lock], ['plan', 'Mi plan']];
     app.innerHTML = `
       ${UI.demoBar()}
       <header class="app-top">${UI.logo}
@@ -160,6 +176,7 @@
   }
 
   function renderView() {
+    if (state.tab !== 'plan' && !puedeVer()) return lockedView();
     ({ semana: viewSemana, ejercicios: viewEjercicios, rutinas: viewRutinas, plan: viewPlan })[state.tab]();
   }
 

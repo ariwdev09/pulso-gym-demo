@@ -1,5 +1,5 @@
 -- =========================================================
--- GYM FORCES — Base de datos (Supabase / PostgreSQL)
+-- GYM FOREVER — Base de datos (Supabase / PostgreSQL)
 -- Pegar completo en Supabase > SQL Editor > New query > Run
 -- =========================================================
 
@@ -67,6 +67,17 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.profiles where id = auth.uid() and rol = 'admin');
 $$;
 
+-- ---------- ¿El usuario actual es un socio con plan vigente? (activo y sin vencer, hora de Lima) ----------
+create or replace function public.es_socio_vigente() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and estado = 'activo'
+      and fecha_vencimiento is not null
+      and fecha_vencimiento >= (now() at time zone 'America/Lima')::date
+  );
+$$;
+
 -- ---------- Al registrarse en la web se crea su perfil (siempre como socio pendiente) ----------
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -87,7 +98,8 @@ create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
 
 -- ---------- Seguridad (Row Level Security) ----------
--- Socio: solo ve SU perfil y SUS semanas. Ve todos los ejercicios, rutinas y planes.
+-- Socio con plan vigente: ve SU perfil, SUS semanas y todos los ejercicios y rutinas.
+-- Socio pendiente, vencido o suspendido: solo ve su perfil y los planes (precios). Nada de ejercicios, rutinas ni alimentación.
 -- Administrador: ve y modifica todo. Nadie puede cambiarse a sí mismo el rol ni el estado.
 alter table public.profiles   enable row level security;
 alter table public.planes     enable row level security;
@@ -102,17 +114,21 @@ create policy "admin modifica perfiles" on public.profiles for update using (pub
 drop policy if exists "admin elimina perfiles" on public.profiles;
 create policy "admin elimina perfiles" on public.profiles for delete using (public.is_admin());
 
+drop policy if exists "socios leen" on public.planes;
+create policy "socios leen" on public.planes for select using (auth.role() = 'authenticated');
 do $$ declare t text; begin
-  foreach t in array array['planes','ejercicios','rutinas'] loop
+  foreach t in array array['ejercicios','rutinas'] loop
     execute format('drop policy if exists "socios leen" on public.%I', t);
-    execute format('create policy "socios leen" on public.%I for select using (auth.role() = ''authenticated'')', t);
+    execute format('create policy "socios leen" on public.%I for select using (public.is_admin() or public.es_socio_vigente())', t);
+  end loop;
+  foreach t in array array['planes','ejercicios','rutinas'] loop
     execute format('drop policy if exists "admin escribe" on public.%I', t);
     execute format('create policy "admin escribe" on public.%I for all using (public.is_admin()) with check (public.is_admin())', t);
   end loop;
 end $$;
 
 drop policy if exists "semana propia o admin" on public.semanas;
-create policy "semana propia o admin" on public.semanas for select using (socio_id = auth.uid() or public.is_admin());
+create policy "semana propia o admin" on public.semanas for select using (public.is_admin() or (socio_id = auth.uid() and public.es_socio_vigente()));
 drop policy if exists "admin escribe semanas" on public.semanas;
 create policy "admin escribe semanas" on public.semanas for all using (public.is_admin()) with check (public.is_admin());
 

@@ -1,5 +1,5 @@
 /* =========================================================
-   GYM FORCES — capa de datos
+   GYM FOREVER — capa de datos
    Misma interfaz con dos "motores":
    - DEMO: localStorage (sin servidor; para presentar)
    - SUPABASE: base de datos real (cuando config.js tiene las claves)
@@ -58,7 +58,7 @@
   /* =========================================================
      MOTOR DEMO (localStorage)
      ========================================================= */
-  const KEY = 'gymforces_demo_v3';
+  const KEY = 'gymforever_demo_v1';
   const seed = () => {
     const t = D.today();
     const ex = (nombre, grupo, area, descripcion) => ({ id: uid(), nombre, grupo, area, descripcion, imagen_url: '', created_at: new Date().toISOString() });
@@ -91,7 +91,7 @@
       if (planIdx != null) { const pl = planes[planIdx]; const ini = D.add(t, inicioOffset); p.plan_id = pl.id; p.fecha_inicio = D.iso(ini); p.fecha_vencimiento = D.iso(D.add(ini, pl.dias - 1)); p.nota_pago = 'Yape'; }
       return p;
     };
-    const admin = { id: uid(), nombre: 'Administrador Gym Forces', email: 'admin@demo', telefono: cfg.whatsappGym, area: 'ambos', rol: 'admin', estado: 'activo', created_at: new Date().toISOString() };
+    const admin = { id: uid(), nombre: 'Administrador Gym Forever', email: 'admin@demo', telefono: cfg.whatsappGym, area: 'ambos', rol: 'admin', estado: 'activo', created_at: new Date().toISOString() };
     const demoSocio = prof('Socio Demo', 'socio@demo', '999111222', 'gym', 'activo', 0, -8);
     const profiles = [admin, demoSocio,
       prof('Camila Rojas', 'camila@demo', '987654321', 'ambos', 'activo', 2, -10),
@@ -122,6 +122,13 @@
   const clone = o => JSON.parse(JSON.stringify(o));
   const upsert = (list, item) => { if (!item.id) item.id = uid(); const i = list.findIndex(x => x.id === item.id); if (i >= 0) list[i] = { ...list[i], ...item }; else list.push(item); save(); return clone(item); };
   const del = (list, id) => { const i = list.findIndex(x => x.id === id); if (i >= 0) list.splice(i, 1); save(); };
+  // Igual que las reglas de Supabase: solo el admin o un socio con plan vigente ven ejercicios, rutinas y semanas
+  const canSeeContent = (socioId) => {
+    const me = db.profiles.find(p => p.id === db.sessionId);
+    if (!me) return false;
+    if (me.rol === 'admin') return true;
+    return ['activo', 'por_vencer'].includes(estadoDe(me).key) && (socioId == null || socioId === me.id);
+  };
   const requireAdmin = () => { const me = db.profiles.find(p => p.id === db.sessionId); if (!me || me.rol !== 'admin') throw new Error('Solo el administrador puede hacer esto.'); };
 
   const demo = {
@@ -142,7 +149,7 @@
       async resetPassword() { throw new Error('En modo demo no hay correos. Al conectar Supabase se envía un enlace para cambiar la contraseña.'); },
     },
     catalog: {
-      async ejercicios() { return clone(db.ejercicios).sort((a, b) => a.nombre.localeCompare(b.nombre)); },
+      async ejercicios() { if (!canSeeContent()) return []; return clone(db.ejercicios).sort((a, b) => a.nombre.localeCompare(b.nombre)); },
       async saveEjercicio(e) { requireAdmin(); return upsert(db.ejercicios, e); },
       async deleteEjercicio(id) { requireAdmin(); del(db.ejercicios, id); },
       async uploadImagen(file) {
@@ -156,7 +163,7 @@
           rd.readAsDataURL(file);
         });
       },
-      async rutinas() { return clone(db.rutinas).sort((a, b) => a.nombre.localeCompare(b.nombre)); },
+      async rutinas() { if (!canSeeContent()) return []; return clone(db.rutinas).sort((a, b) => a.nombre.localeCompare(b.nombre)); },
       async saveRutina(r) { requireAdmin(); return upsert(db.rutinas, r); },
       async deleteRutina(id) { requireAdmin(); del(db.rutinas, id); },
       async planes() { return clone(db.planes); },
@@ -169,7 +176,7 @@
       async remove(id) { requireAdmin(); del(db.profiles, id); db.semanas = db.semanas.filter(s => s.socio_id !== id); save(); },
     },
     semanas: {
-      async get(socioId, inicio) { const s = db.semanas.find(x => x.socio_id === socioId && x.semana_inicio === inicio); return s ? clone(s) : null; },
+      async get(socioId, inicio) { if (!canSeeContent(socioId)) return null; const s = db.semanas.find(x => x.socio_id === socioId && x.semana_inicio === inicio); return s ? clone(s) : null; },
       async save(socioId, inicio, data) {
         requireAdmin();
         const s = db.semanas.find(x => x.socio_id === socioId && x.semana_inicio === inicio);

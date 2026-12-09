@@ -1,5 +1,5 @@
 /* =========================================================
-   GYM FORCES — Panel de administración (admin.html)
+   GYM FOREVER — Panel de administración (admin.html)
    Todo manual: activar/renovar socios, armar la semana de cada
    socio, biblioteca de ejercicios, rutinas y planes.
    ========================================================= */
@@ -63,7 +63,7 @@
   const waMsg = (s) => {
     const e = estadoDe(s), p = planById(s.plan_id), n = s.nombre.split(' ')[0];
     const venc = s.fecha_vencimiento ? D.fmt(s.fecha_vencimiento, { day: 'numeric', month: 'long' }) : '';
-    if (e.key === 'pendiente') return `Hola ${n}, recibimos tu registro en Gym Forces 💪. Para activar tu plan puedes pagar en recepción o por Yape/Plin y enviarnos el comprobante por aquí.`;
+    if (e.key === 'pendiente') return `Hola ${n}, recibimos tu registro en Gym Forever 💪. Para activar tu plan puedes pagar en recepción o por Yape/Plin y enviarnos el comprobante por aquí.`;
     if (e.key === 'por_vencer') return `Hola ${n}, te recordamos que tu plan ${p ? p.nombre : ''} vence ${e.dias === 0 ? 'hoy' : 'el ' + venc}. ¿Lo renovamos para que no pierdas tu ritmo? 💪`;
     if (e.key === 'vencido') return `Hola ${n}, tu plan ${p ? p.nombre : ''} venció el ${venc}. Cuando quieras lo renovamos y seguimos entrenando 💪`;
     return `Hola ${n}, ya puedes ver tu rutina y alimentación de la semana en tu cuenta: ${pageUrl('cuenta.html')}`;
@@ -128,7 +128,7 @@
     const csv = '﻿' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = `socios-gym-forces-${D.iso(new Date())}.csv`; a.click();
+    a.download = `socios-gym-forever-${D.iso(new Date())}.csv`; a.click();
   }
 
   /* ---------- Activar / renovar plan ---------- */

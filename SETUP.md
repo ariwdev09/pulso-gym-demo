@@ -1,10 +1,10 @@
-# Gym Forces — Cómo conectar la base de datos real
+# Gym Forever — Cómo conectar la base de datos real
 
 Hoy la web funciona en **modo demostración**: cada persona que la abre ve datos de ejemplo y lo que cambia se guarda solo en su navegador. Para que los socios se registren de verdad y el administrador los vea, hay que conectar **Supabase** (gratis para empezar). Toma unos 20 minutos.
 
 ## 1. Crear el proyecto en Supabase
 1. Entra a https://supabase.com y crea una cuenta. Lo ideal es usar un **correo del gimnasio**, no uno personal.
-2. **New project** → nombre `gym-forces` → región **South America (São Paulo)**, la más cercana a Lima → crea una contraseña de base de datos y guárdala bien.
+2. **New project** → nombre `gym-forever` → región **South America (São Paulo)**, la más cercana a Lima → crea una contraseña de base de datos y guárdala bien.
 3. Espera 1–2 minutos a que se cree.
 
 ## 2. Crear las tablas
@@ -56,7 +56,7 @@ Desde el panel (sin tocar código):
 | Supabase plan gratis | S/ 0 (500 MB de base de datos y 1 GB de fotos; sin copias de seguridad automáticas; se pausa si nadie lo usa en 7 días) |
 | Supabase Pro (recomendado cuando haya muchos socios) | US$ 25/mes, con copias de seguridad diarias |
 | Hosting de la web | S/ 0 (Cloudflare Pages o Netlify) |
-| Dominio (gymforces.pe o .com) | ~S/ 50–150 al año |
+| Dominio (gymforever.pe o .com) | ~S/ 50–150 al año |
 | WhatsApp | S/ 0 (envío manual desde el panel) |
 
 ## Ley de datos personales (Perú)

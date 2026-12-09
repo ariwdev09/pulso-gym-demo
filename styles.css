@@ -1,5 +1,5 @@
 /* =========================================================
-   GYM FORCES — Fuerza & Danza
+   GYM FOREVER — Fuerza & Danza
    Paleta: negros + azules profundos + azul eléctrico
    ========================================================= */
 :root{
@@ -409,7 +409,7 @@ section{position:relative}
 .footer__top{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;color:var(--muted)}
 .footer__top nav{display:flex;gap:24px;flex-wrap:wrap}
 .footer__top a:hover{color:var(--text)}
-.footer__word{display:flex;justify-content:space-between;font-family:var(--f-display);font-size:clamp(100px,30vw,480px);line-height:.8;margin:40px 0 24px;color:transparent;-webkit-text-stroke:1px rgba(169,196,255,.35);user-select:none}
+.footer__word{display:flex;justify-content:space-between;font-family:var(--f-display);font-size:clamp(84px,25vw,420px);line-height:.8;margin:40px 0 24px;color:transparent;-webkit-text-stroke:1px rgba(169,196,255,.35);user-select:none}
 .footer__word span{display:inline-block;transition:color .4s,-webkit-text-stroke-color .4s}
 .footer__word span:hover{color:var(--blue);-webkit-text-stroke-color:var(--blue)}
 .footer__bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding-top:20px;border-top:1px solid var(--line)}
