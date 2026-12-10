@@ -654,3 +654,17 @@ section{position:relative}
   .world__logo--dance{width:min(46%,230px);top:28%}
 }
 #clase-gratis{scroll-margin-top:90px}
+/* Inicio: guía de 4 pasos */
+.guide{padding:clamp(80px,10vw,140px) 0 clamp(40px,6vw,80px)}
+.guide__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:0 var(--pad);margin-top:clamp(28px,4vw,48px)}
+.guide__item{position:relative;display:flex;flex-direction:column;gap:10px;min-height:220px;padding:26px;border-radius:var(--radius);background:linear-gradient(170deg,var(--navy),var(--bg-2));box-shadow:inset 0 0 0 1px var(--line);transition:transform .5s var(--ease),box-shadow .5s}
+.guide__item:hover{transform:translateY(-6px);box-shadow:inset 0 0 0 1px var(--blue-2)}
+.guide__n{font-family:var(--f-serif);font-style:italic;font-size:26px;color:var(--ice)}
+.guide__item h3{font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:clamp(26px,2.2vw,34px);line-height:1;margin-top:auto}
+.guide__item p{color:rgba(247,241,227,.72);font-size:15px}
+.guide__item i{position:absolute;top:22px;right:24px;font-style:normal;font-size:22px;color:var(--ice);transition:transform .5s var(--ease)}
+.guide__item:hover i{transform:translateX(6px)}
+.guide__item--gold{background:linear-gradient(150deg,#F6D774,#D4A23A 60%,#A8761E);color:#120D04}
+.guide__item--gold p,.guide__item--gold .guide__n,.guide__item--gold i{color:#120D04}
+@media (max-width:900px){.guide__grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.guide__grid{grid-template-columns:1fr}.guide__item{min-height:0}}

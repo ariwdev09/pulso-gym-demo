@@ -20,6 +20,16 @@
   const animated = hasGSAP && !reduce;
   const pad2 = n => String(n).padStart(2, '0');
 
+  /* ---------- Datos: servicios (tarjetas deslizables) ---------- */
+  const disciplines = [
+    { n: '01', name: 'Peso libre', type: 'gym', desc: 'Mancuernas, barras y discos para trabajar tu fuerza siguiendo tu plan de la semana.', dur: 'Lun–Vie 8–22 h', lvl: 'Acceso libre' },
+    { n: '02', name: 'Clase de baile', type: 'dance', desc: 'Una sola clase, muchos ritmos: salsa, bachata, electrónica y más. Tu profe baila contigo y te impulsa a crecer.', dur: 'Lun–Sáb · 3 turnos', lvl: 'Todos los niveles' },
+    { n: '03', name: 'Máquinas', type: 'gym', desc: 'Máquinas guiadas para cada grupo muscular. Ideales si estás empezando.', dur: 'Lun–Vie 8–22 h', lvl: 'Acceso libre' },
+    { n: '04', name: 'Tu plan semanal', type: 'gym', desc: 'Tu entrenador arma tus rutinas por semanas y las ves en la web, día por día, con la imagen de cada ejercicio.', dur: 'En la web', lvl: 'Cada semana' },
+    { n: '05', name: 'Cardio', type: 'gym', desc: 'Calienta, quema y mejora tu resistencia antes o después de tu rutina.', dur: 'Lun–Vie 8–22 h', lvl: 'Acceso libre' },
+    { n: '06', name: 'Alimentación', type: 'gym', desc: 'Desayuno, media mañana, almuerzo y cena recomendados para cada día, en tu cuenta.', dur: 'En la web', lvl: 'Socios' },
+  ];
+
   /* ---------- Datos: horario ---------- */
   // [nombre, hora, nota de hora, tipo, detalle, modalidad]
   const DAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -28,6 +38,22 @@
   const DANCE = [dance('09:00', '11:00', 'mañana'), dance('17:00', '19:00', 'tarde'), dance('19:00', '21:00', 'noche')];
   // Gym: lunes a viernes. Baile: lunes a sábado (3 turnos). Sábado sin gym.
   const schedule = Object.fromEntries(DAYS.map((_, i) => [i, i < 5 ? [GYM_SLOT, ...DANCE] : DANCE]));
+
+  /* ---------- Render servicios ---------- */
+  const track = $('#discTrack');
+  track.innerHTML = disciplines.map(d => `
+    <article class="dcard" data-hover data-cursor="${d.type === 'gym' ? 'Entrena' : 'Baila'}">
+      <div class="ph" data-label="FOTO o VIDEO · ${d.name} · 800×1100"></div>
+      <div class="dcard__top">
+        <span class="dcard__type ${d.type === 'dance' ? 'dcard__type--dance' : ''}">${d.type === 'gym' ? 'Forever Gym' : 'Forever Dance'}</span>
+        <span class="dcard__n">${d.n}</span>
+      </div>
+      <div class="dcard__body">
+        <h3>${d.name}</h3>
+        <p>${d.desc}</p>
+        <div class="dcard__meta"><span>⏱ ${d.dur}</span><span>${d.lvl}</span></div>
+      </div>
+    </article>`).join('');
 
   /* ---------- Horario ---------- */
   const daysEl = $('#days'), slotsEl = $('#slots');
@@ -249,6 +275,7 @@
     return $$('.' + cls, root);
   };
   $$('[data-split]').forEach(el => splitWords(el));
+  splitWords($('.manifesto__text'), 'mw');
 
   /* ---------- Animaciones comunes a cualquier vista ---------- */
   const common = (v) => {
@@ -268,6 +295,16 @@
       const mq = $('.marquee__track');
       ScrollTrigger.create({ trigger: '.marquee', start: 'top bottom', end: 'bottom top',
         onUpdate: s => { const vel = gsap.utils.clamp(-6, 6, s.getVelocity() / 300); gsap.to(mq, { skewX: -vel, duration: .4, overwrite: true }); } });
+      gsap.fromTo('.mw', { opacity: .14 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: '.manifesto__text', start: 'top 75%', end: 'bottom 45%', scrub: true } });
+      gsap.from('.manifesto__sign', { opacity: 0, y: 30, duration: 1, scrollTrigger: { trigger: '.manifesto__sign', start: 'top 92%' } });
+      gsap.timeline({ scrollTrigger: { trigger: '#reveal', start: 'top top', end: 'bottom bottom', scrub: 1 } })
+        .fromTo('.reveal__frame', { clipPath: 'inset(28% 32% 28% 32% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none' }, 0)
+        .fromTo('.reveal__frame .ph', { scale: 1.35 }, { scale: 1, ease: 'none' }, 0)
+        .fromTo('.reveal__l--1', { x: '-30vw' }, { x: 0, ease: 'none' }, 0)
+        .fromTo('.reveal__l--2', { x: '30vw' }, { x: 0, ease: 'none' }, 0)
+        .fromTo('.reveal__l--3', { x: '-20vw' }, { x: 0, ease: 'none' }, 0)
+        .fromTo('.reveal__veil', { background: 'rgba(8,7,5,.35)' }, { background: 'rgba(8,7,5,.6)', ease: 'none' }, .5);
+      gsap.from('.guide__item', { y: 70, opacity: 0, duration: 1.1, stagger: .1, ease: 'expo.out', scrollTrigger: { trigger: '.guide__grid', start: 'top 85%' } });
     },
     servicios(v) {
       $$('.world', v).forEach((w, i) => {
@@ -275,8 +312,17 @@
         gsap.from(w.querySelector('.ph'), { scale: 1.4, duration: 2, delay: .2 + i * .15, ease: 'expo.out' });
         gsap.from(w.querySelector('.world__logo'), { scale: .7, opacity: 0, filter: 'blur(10px)', duration: 1.3, delay: .8 + i * .15, ease: 'expo.out' });
       });
-      ScrollTrigger.batch($$('.svc__item', v), { start: 'top 92%',
-        onEnter: els => gsap.from(els, { y: 50, opacity: 0, duration: .9, stagger: .07, ease: 'expo.out' }) });
+      gsap.from('.dcard', { y: 100, opacity: 0, duration: 1.1, stagger: .06, ease: 'expo.out', scrollTrigger: { trigger: '.disciplines', start: 'top 80%' } });
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 901px)', () => {
+        const dist = () => track.scrollWidth - innerWidth;
+        gsap.to(track, {
+          x: () => -dist(), ease: 'none',
+          scrollTrigger: { trigger: '.disciplines', start: 'top top', end: () => '+=' + dist(), pin: '.disciplines__pin', scrub: 1, invalidateOnRefresh: true,
+            onUpdate: s => gsap.set('#discProgress', { scaleX: s.progress }) }
+        });
+      });
+      return () => mm.revert();
     },
     nosotros(v) {
       $$('[data-count]', v).forEach(el => {
@@ -286,7 +332,9 @@
       $$('.bento__cell', v).forEach(c => c.classList.remove('is-in'));
       ScrollTrigger.batch($$('.bento__cell', v), { start: 'top 90%',
         onEnter: els => { gsap.from(els, { y: 60, opacity: 0, scale: .96, duration: 1, stagger: .08, ease: 'expo.out' }); els.forEach(e => e.classList.add('is-in')); } });
-      gsap.from('.coach', { y: 100, opacity: 0, duration: 1.2, stagger: .12, ease: 'expo.out', scrollTrigger: { trigger: '.coaches__grid', start: 'top 88%' } });
+      $$('.process__item', v).forEach(it => gsap.from(it, { opacity: 0, y: 40, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: it, start: 'top 92%' } }));
+      gsap.fromTo('.gallery__row--a', { x: '0vw' }, { x: '-18vw', ease: 'none', scrollTrigger: { trigger: '.gallery', start: 'top bottom', end: 'bottom top', scrub: true } });
+      gsap.fromTo('.gallery__row--b', { x: '-24vw' }, { x: '0vw', ease: 'none', scrollTrigger: { trigger: '.gallery', start: 'top bottom', end: 'bottom top', scrub: true } });
       gsap.from('.tst__ctrl', { opacity: 0, y: 30, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.tst', start: 'top 85%' } });
       autoplay();
     },
@@ -294,9 +342,13 @@
       gsap.from('.day', { y: 30, opacity: 0, duration: .8, stagger: .05, delay: .2, ease: 'expo.out' });
       gsap.from('.slot', { y: 30, opacity: 0, duration: .8, stagger: .06, delay: .35, ease: 'expo.out' });
       gsap.from('.filter', { opacity: 0, x: 30, duration: 1, delay: .3, ease: 'expo.out' });
+      gsap.from('.coach', { y: 100, opacity: 0, duration: 1.2, stagger: .12, ease: 'expo.out', scrollTrigger: { trigger: '.coaches__grid', start: 'top 88%' } });
+      $$('.coach', v).forEach((c, i) => gsap.fromTo(c, { y: 0 }, { y: i % 2 ? -60 : 20, ease: 'none', scrollTrigger: { trigger: '.coaches__grid', start: 'top bottom', end: 'bottom top', scrub: true } }));
     },
     planes(v) {
       gsap.from('.plan', { y: 80, opacity: 0, rotateX: -15, duration: 1.2, stagger: .12, delay: .3, ease: 'expo.out' });
+      gsap.from('.cta__row > *', { yPercent: 110, duration: 1.3, stagger: .1, ease: 'expo.out', scrollTrigger: { trigger: '.cta', start: 'top 75%' } });
+      gsap.from('.cta__circle', { scale: 0, rotate: -90, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.cta', start: 'top 60%' } });
       gsap.from('.contact__list li', { opacity: 0, x: -30, duration: .9, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '.contact', start: 'top 80%' } });
       gsap.from('.form', { opacity: 0, y: 60, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.contact', start: 'top 80%' } });
     },
