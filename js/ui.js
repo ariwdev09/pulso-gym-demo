@@ -1,5 +1,6 @@
 /* GYM FOREVER — utilidades de interfaz compartidas (socios y admin) */
 (() => {
+  try { if (new URLSearchParams(location.search).get('motion') === '1' || localStorage.getItem('gf_motion') === '1') document.documentElement.classList.add('force-motion'); } catch (e) {}
   const { esc } = GF;
   const UI = {
     $: (s, c = document) => c.querySelector(s),

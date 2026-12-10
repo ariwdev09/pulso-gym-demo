@@ -8,7 +8,11 @@
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   // ?motion=1 fuerza las animaciones aunque el sistema tenga "reducir movimiento" activado
-  const forceMotion = new URLSearchParams(location.search).get('motion') === '1';
+  // (se recuerda en el navegador para que siga activo al pasar a "Mi cuenta" y volver)
+  const motionParam = new URLSearchParams(location.search).get('motion');
+  try { if (motionParam === '1') localStorage.setItem('gf_motion', '1'); if (motionParam === '0') localStorage.removeItem('gf_motion'); } catch (e) {}
+  let forceMotion = motionParam === '1';
+  try { forceMotion = forceMotion || localStorage.getItem('gf_motion') === '1'; } catch (e) {}
   if (forceMotion) document.documentElement.classList.add('force-motion');
   const reduce = !forceMotion && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
