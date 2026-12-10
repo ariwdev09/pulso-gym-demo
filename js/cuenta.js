@@ -58,11 +58,11 @@
             <div class="field"><span>Vengo por</span>
               <div class="seg">
                 <label><input type="radio" name="area" value="gym" checked /><span>Gym</span></label>
-                <label><input type="radio" name="area" value="danza" /><span>Danza</span></label>
-                <label><input type="radio" name="area" value="ambos" /><span>Gym + Danza</span></label>
+                <label><input type="radio" name="area" value="danza" /><span>Forever Dance</span></label>
+                <label><input type="radio" name="area" value="ambos" /><span>Los dos</span></label>
               </div>
             </div>
-            <label class="check"><input type="checkbox" name="ok" required /> Acepto que Gym Forever guarde mis datos para gestionar mi membresía y contactarme por WhatsApp.</label>
+            <label class="check"><input type="checkbox" name="ok" required /> Acepto que Forever guarde mis datos para gestionar mi membresía y contactarme por WhatsApp.</label>
             <button class="b" style="width:100%;height:48px">Crear mi cuenta</button>
             <p class="msg ${msg ? 'msg--err' : ''}" id="authMsg">${esc(msg)}</p>
             <p class="small muted">Después de registrarte, el administrador activará tu cuenta cuando confirme tu pago.</p>
@@ -253,14 +253,11 @@
     return `<div class="ex-list">${(r.items || []).map((it, i) => {
       const e = exById(it.ejercicio_id);
       if (!e) return '';
-      return `<div class="ex-row" data-ex="${e.id}" role="button" tabindex="0">
+      return `<div class="ex-row" data-ex="${e.id}" data-it="${esc(JSON.stringify(it))}" role="button" tabindex="0">
         <div class="ex-row__img">${thumb(e)}</div>
         <div><h4>${i + 1}. ${esc(e.nombre)}</h4><p>${esc(e.grupo || '')}${it.nota ? ' · ' + esc(it.nota) : ''}</p></div>
-        <div class="ex-row__sets">
-          ${it.series ? `<span class="pill"><b>${esc(it.series)}</b> series</span>` : ''}
-          ${it.reps ? `<span class="pill"><b>${esc(it.reps)}</b> reps</span>` : ''}
-          ${it.descanso ? `<span class="pill">Descanso ${esc(it.descanso)}</span>` : ''}
-        </div></div>`;
+        <div class="ex-row__sets">${UI.sets(it)}</div>
+        <span class="ex-row__open">Ver ›</span></div>`;
     }).join('')}</div>`;
   }
 
@@ -274,7 +271,7 @@
     const list = pool.filter(e => (state.grupo === 'Todos' || e.grupo === state.grupo) && (!q || e.nombre.toLowerCase().includes(q)));
     v.innerHTML = `
       <div class="toolbar">
-        <div class="chips">${[['todos', 'Todo'], ['gym', 'Gym'], ['danza', 'Danza']].map(([k, l]) => `<button class="chip ${state.area === k ? 'is-on' : ''}" data-area="${k}">${l}</button>`).join('')}</div>
+        <div class="chips">${[['todos', 'Todo'], ['gym', 'Gym'], ['danza', 'Dance']].map(([k, l]) => `<button class="chip ${state.area === k ? 'is-on' : ''}" data-area="${k}">${l}</button>`).join('')}</div>
         <div class="toolbar__right"><input class="input search" id="q" placeholder="Buscar ejercicio…" value="${esc(state.q)}" /></div>
       </div>
       <div class="chips">${grupos.map(g => `<button class="chip ${state.grupo === g ? 'is-on' : ''}" data-grupo="${esc(g)}">${esc(g)}</button>`).join('')}</div>
@@ -294,7 +291,7 @@
     const v = $('#view');
     const list = cat.rutinas.filter(r => state.area === 'todos' || r.area === state.area);
     v.innerHTML = `
-      <div class="toolbar"><div class="chips">${[['todos', 'Todo'], ['gym', 'Gym'], ['danza', 'Danza']].map(([k, l]) => `<button class="chip ${state.area === k ? 'is-on' : ''}" data-area="${k}">${l}</button>`).join('')}</div></div>
+      <div class="toolbar"><div class="chips">${[['todos', 'Todo'], ['gym', 'Gym'], ['danza', 'Dance']].map(([k, l]) => `<button class="chip ${state.area === k ? 'is-on' : ''}" data-area="${k}">${l}</button>`).join('')}</div></div>
       <p class="small muted" style="margin-bottom:14px">Todas las rutinas del gimnasio. Tu entrenador te asigna las de cada día en <b>Mi semana</b>.</p>
       <div class="grid">${list.map(r => `
         <details class="rut"><summary><div><h4>${esc(r.nombre)}</h4><p>${(r.items || []).length} ejercicios${r.descripcion ? ' · ' + esc(r.descripcion) : ''}</p></div>${UI.areaTag(r.area)}</summary>
@@ -339,9 +336,11 @@
     $$('[data-ex]', root).forEach(el => {
       const open = () => {
         const e = exById(el.dataset.ex); if (!e) return;
+        let it = null; try { it = el.dataset.it ? JSON.parse(el.dataset.it) : null; } catch (err) {}
         exDlg.innerHTML = `<div class="dlg__head"><h3>${esc(e.nombre)}</h3><button class="x" data-close aria-label="Cerrar">✕</button></div>
           <div class="dlg__body"><div class="ex-detail__img">${thumb(e)}</div>
-          <p style="margin-bottom:10px">${UI.areaTag(e.area)} <span class="small muted">${esc(e.grupo || '')}</span></p>
+          ${it ? UI.sets(it) : ''}${it && it.nota ? `<p class="small" style="margin:10px 0 0">📝 ${esc(it.nota)}</p>` : ''}
+          <p style="margin:14px 0 10px">${UI.areaTag(e.area)} <span class="small muted">${esc(e.grupo || '')}</span></p>
           <p>${esc(e.descripcion || 'Sin indicaciones todavía.')}</p></div>`;
         exDlg.showModal();
       };

@@ -20,40 +20,14 @@
   const animated = hasGSAP && !reduce;
   const pad2 = n => String(n).padStart(2, '0');
 
-  /* ---------- Datos: disciplinas ---------- */
-  const disciplines = [
-    { n: '01', name: 'Peso libre', type: 'gym', desc: 'Mancuernas, barras y discos para trabajar tu fuerza siguiendo tu plan de la semana.', dur: 'Lun–Vie 8–22 h', lvl: 'Acceso libre' },
-    { n: '02', name: 'Clase de danza', type: 'dance', desc: 'Una sola clase, muchos ritmos: salsa, bachata, electrónica y más. Tu profe baila contigo y te impulsa a crecer.', dur: 'Lun–Sáb · 3 turnos', lvl: 'Todos los niveles' },
-    { n: '03', name: 'Máquinas', type: 'gym', desc: 'Máquinas guiadas para cada grupo muscular. Ideales si estás empezando.', dur: 'Lun–Vie 8–22 h', lvl: 'Acceso libre' },
-    { n: '04', name: 'Tu plan semanal', type: 'gym', desc: 'Tu entrenador arma tus rutinas por semanas y las ves en la web, día por día, con fotos.', dur: 'En la web', lvl: 'Cada semana' },
-    { n: '05', name: 'Cardio', type: 'gym', desc: 'Calienta, quema y mejora tu resistencia antes o después de tu rutina.', dur: 'Lun–Vie 8–22 h', lvl: 'Acceso libre' },
-    { n: '06', name: 'Asesoría inicial', type: 'gym', desc: 'El primer día te damos consejos de técnica y te explicamos cómo seguir tu plan.', dur: 'Primer día', lvl: 'Incluida' },
-  ];
-
   /* ---------- Datos: horario ---------- */
   // [nombre, hora, nota de hora, tipo, detalle, modalidad]
   const DAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-  const GYM_SLOT = ['Sala de entrenamiento', '08:00', 'hasta 22:00', 'gym', 'Entra cuando quieras y sigue tu plan', 'Acceso libre'];
-  const dance = (t, fin, turno) => ['Clase de danza · ' + turno, t, 'hasta ' + fin, 'dance', 'Salsa, bachata, electrónica y más', 'Clase grupal'];
+  const GYM_SLOT = ['Forever Gym · sala de entrenamiento', '08:00', 'hasta 22:00', 'gym', 'Entra cuando quieras y sigue tu plan', 'Acceso libre'];
+  const dance = (t, fin, turno) => ['Forever Dance · ' + turno, t, 'hasta ' + fin, 'dance', 'Clase de baile: salsa, bachata, electrónica y más', 'Clase grupal'];
   const DANCE = [dance('09:00', '11:00', 'mañana'), dance('17:00', '19:00', 'tarde'), dance('19:00', '21:00', 'noche')];
-  // Gym: lunes a viernes. Danza: lunes a sábado (3 turnos). Sábado sin gym.
+  // Gym: lunes a viernes. Baile: lunes a sábado (3 turnos). Sábado sin gym.
   const schedule = Object.fromEntries(DAYS.map((_, i) => [i, i < 5 ? [GYM_SLOT, ...DANCE] : DANCE]));
-
-  /* ---------- Render disciplinas ---------- */
-  const track = $('#discTrack');
-  track.innerHTML = disciplines.map(d => `
-    <article class="dcard" data-hover data-cursor="${d.type === 'gym' ? 'Entrena' : 'Baila'}">
-      <div class="ph" data-label="${d.name} · 800×1100"></div>
-      <div class="dcard__top">
-        <span class="dcard__type ${d.type === 'dance' ? 'dcard__type--dance' : ''}">${d.type === 'gym' ? 'Gym' : 'Danza'}</span>
-        <span class="dcard__n">${d.n}</span>
-      </div>
-      <div class="dcard__body">
-        <h3>${d.name}</h3>
-        <p>${d.desc}</p>
-        <div class="dcard__meta"><span>⏱ ${d.dur}</span><span>${d.lvl}</span></div>
-      </div>
-    </article>`).join('');
 
   /* ---------- Horario ---------- */
   const daysEl = $('#days'), slotsEl = $('#slots');
@@ -67,9 +41,9 @@
       <div class="slot">
         <span class="slot__time">${t}<small>${t2}</small></span>
         <span class="slot__name">${name}<small>${info}</small></span>
-        <span class="slot__tag ${type === 'dance' ? 'slot__tag--dance' : ''}">${type === 'gym' ? 'Gym' : 'Danza'}</span>
+        <span class="slot__tag ${type === 'dance' ? 'slot__tag--dance' : ''}">${type === 'gym' ? 'Gym' : 'Dance'}</span>
         <span class="slot__spots">${kind}</span>
-      </div>`).join('') : `<p class="slots__empty">${curFilter === 'gym' ? 'Los sábados el gym está cerrado. Ese día solo hay clases de danza.' : 'No hay clases de este tipo este día.'}</p>`;
+      </div>`).join('') : `<p class="slots__empty">${curFilter === 'gym' ? 'Los sábados el gym está cerrado. Ese día solo hay clases de Forever Dance.' : 'No hay clases de este tipo este día.'}</p>`;
     if (animated && animate) gsap.from($$('.slot', slotsEl), { y: 24, opacity: 0, duration: .6, stagger: .06, ease: 'power3.out' });
   };
   daysEl.addEventListener('click', e => { const b = e.target.closest('.day'); if (!b) return; curDay = +b.dataset.day; renderSlots(); });
@@ -87,7 +61,12 @@
   };
   burger.addEventListener('click', () => toggleMenu(burger.getAttribute('aria-expanded') !== 'true'));
 
-  /* ---------- Formulario (demo) ---------- */
+  /* ---------- Clase gratis: el pedido llega al WhatsApp del gym ---------- */
+  const gymWa = (($('.wa') || {}).href || '').replace(/\D/g, '');
+  // Los botones "Elegir plan" marcan ese plan en el formulario
+  $$('[data-plan]').forEach(b => b.addEventListener('click', () => {
+    $$('#form input[name="interest"]').forEach(c => c.checked = c.value === b.dataset.plan);
+  }));
   $('#form').addEventListener('submit', e => {
     e.preventDefault();
     const f = e.currentTarget; let ok = true;
@@ -96,10 +75,19 @@
       el.parentElement.classList.toggle('is-error', bad); if (bad) ok = false;
     });
     const msg = $('#formOk');
-    if (!ok) { msg.textContent = 'Completa tu nombre y teléfono, por favor.'; return; }
-    msg.textContent = `¡Gracias, ${$('#f-name').value.trim().split(' ')[0]}! Te escribiremos por WhatsApp para agendar tu clase gratis.`;
+    if (!ok) { msg.textContent = 'Completa tu nombre y tu celular, por favor.'; return; }
+    const name = $('#f-name').value.trim(), phone = $('#f-phone').value.trim();
+    const interest = $$('#form input[name="interest"]:checked').map(c => c.value).join(', ') || 'Aún no sé';
+    const extra = $('#f-msg').value.trim();
+    const text = `Hola, quiero reservar mi clase gratis en Forever.\n\nNombre: ${name}\nCelular: ${phone}\nMe interesa: ${interest}` + (extra ? `\nPrefiero: ${extra}` : '');
+    window.open(`https://wa.me/${gymWa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    msg.textContent = `¡Listo, ${name.split(' ')[0]}! Se abrió WhatsApp: pulsa "Enviar" para que el gym reciba tu pedido.`;
     f.reset();
   });
+
+  /* ---------- Logo del menú: alterna Forever Gym y Forever Dance ---------- */
+  const swap = $('.logoswap');
+  if (swap) setInterval(() => swap.classList.toggle('is-b'), 4500);
 
   /* ---------- Testimonios ---------- */
   const quotes = $$('.tst__q'); let tIdx = 0, tTimer;
@@ -153,23 +141,13 @@
   const nameFromHash = () => { const h = location.hash.slice(1); return viewNames.includes(h) ? h : 'inicio'; };
   let current = null;
 
-  // Botón "Siguiente" al final de cada vista
-  views.forEach((v, i) => {
-    const nextV = views[i + 1]; if (!nextV) return;
-    const a = document.createElement('a');
-    a.className = 'next'; a.href = '#' + nextV.dataset.view; a.setAttribute('data-hover', '');
-    a.innerHTML = `<div><span class="next__label">Siguiente sección · ${pad2(i + 2)}</span><span class="next__title">${nextV.dataset.title}</span></div>
-      <span class="next__arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>`;
-    v.appendChild(a);
-  });
-
   const pt = document.getElementById('pagerTotal'); if (pt) pt.textContent = '/ ' + pad2(views.length);
   const updateChrome = (name) => {
     const i = viewNames.indexOf(name), v = viewByName(name);
     $$('[data-link]').forEach(a => a.classList.toggle('is-current', a.dataset.link === name));
     $('#pagerNow').textContent = pad2(i + 1);
     $('#pagerName').textContent = v.dataset.title;
-    document.title = (name === 'inicio' ? '' : v.dataset.title + ' · ') + 'GYM FOREVER — Gym & Danza · La Oroya';
+    document.title = (name === 'inicio' ? '' : v.dataset.title + ' · ') + 'Forever Gym & Forever Dance · Yauli, La Oroya';
     $('#nav').classList.remove('is-hidden');
   };
 
@@ -182,7 +160,7 @@
     if (!target) return;
     e.preventDefault(); toggleMenu(false);
     if (target !== current) history.pushState(null, '', '#' + target);
-    go(target);
+    go(target, viewNames.includes(id) || id === 'top' ? null : id);
   });
   addEventListener('popstate', () => go(nameFromHash()));
 
@@ -191,22 +169,26 @@
   const loaderCount = $('#loaderCount');
   // Pantalla de carga con el logo. Se muestra siempre; si el sistema pide
   // "reducir movimiento", es una versión suave (solo aparece y se desvanece).
+  // Primero aparece Forever Gym, luego se transforma en Forever Dance.
   function loaderTimeline(soft) {
     const count = { v: 0 };
     const tl = gsap.timeline();
-    gsap.set('.loader__logo', soft ? { opacity: 0 } : { opacity: 0, scale: .8, filter: 'blur(14px)' });
+    const G = '.loader__logo--gym', Dn = '.loader__logo--dance';
+    const hidden = soft ? { opacity: 0 } : { opacity: 0, scale: .8, filter: 'blur(14px)' };
+    const shown = soft ? { opacity: 1, duration: .7 } : { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 1.1, ease: 'expo.out' };
+    gsap.set([G, Dn], hidden);
     gsap.set(['.loader__tag', '.loader__bar', '.loader__count'], { opacity: 0, y: soft ? 0 : 14 });
     tl.to('.loader__glow', { opacity: 1, duration: 1.2, ease: 'power2.out' }, 0)
-      .to('.loader__logo', soft ? { opacity: 1, duration: .8 } : { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 1.3, ease: 'expo.out' }, 0)
-      .to(['.loader__tag', '.loader__bar', '.loader__count'], { opacity: 1, y: 0, duration: .7, stagger: .08, ease: 'power3.out' }, .35)
-      .to('.loader__bar i', { scaleX: 1, duration: 1.7, ease: 'power2.inOut' }, .5)
-      .to(count, { v: 100, duration: 1.7, ease: 'power2.inOut', onUpdate: () => loaderCount.textContent = Math.round(count.v) }, .5);
-    if (!soft) {
-      tl.fromTo('.loader__shine', { xPercent: -130 }, { xPercent: 130, duration: 1.2, ease: 'power2.inOut' }, 1.1)
-        .to('.loader__logo', { scale: 1.05, duration: .35, ease: 'power2.out' }, '>-0.1')
-        .to('.loader__logo', { scale: 1, duration: .5, ease: 'expo.out' });
-    }
-    tl.to(['.loader__tag', '.loader__bar', '.loader__count'], { opacity: 0, y: soft ? 0 : -10, duration: .4, stagger: .04, ease: 'power2.in' }, '+=.15');
+      .to(G, shown, 0)
+      .to(['.loader__tag', '.loader__bar', '.loader__count'], { opacity: 1, y: 0, duration: .7, stagger: .08, ease: 'power3.out' }, .3)
+      .to('.loader__bar i', { scaleX: 1, duration: 2.6, ease: 'power1.inOut' }, .4)
+      .to(count, { v: 100, duration: 2.6, ease: 'power1.inOut', onUpdate: () => loaderCount.textContent = Math.round(count.v) }, .4);
+    if (!soft) tl.fromTo(G + ' .loader__shine', { xPercent: -130 }, { xPercent: 130, duration: 1, ease: 'power2.inOut' }, .7);
+    // cambio de logo
+    tl.to(G, soft ? { opacity: 0, duration: .6 } : { opacity: 0, scale: 1.08, filter: 'blur(10px)', duration: .6, ease: 'power2.in' }, 1.6)
+      .to(Dn, soft ? { opacity: 1, duration: .6 } : { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 1, ease: 'expo.out' }, soft ? 1.6 : 1.9);
+    if (!soft) tl.fromTo(Dn + ' .loader__shine', { xPercent: -130 }, { xPercent: 130, duration: 1, ease: 'power2.inOut' }, 2.3);
+    tl.to(['.loader__tag', '.loader__bar', '.loader__count'], { opacity: 0, y: soft ? 0 : -10, duration: .4, stagger: .04, ease: 'power2.in' }, 3.25);
     return tl;
   }
   if (!animated) {
@@ -218,10 +200,10 @@
     $$('.bento__cell').forEach(c => c.classList.add('is-in'));
     let rIdx = 0; const rots = $$('.rot');
     setInterval(() => { rots[rIdx].classList.remove('is-active'); rIdx = (rIdx + 1) % rots.length; rots[rIdx].classList.add('is-active'); }, 2400);
-    go = (name) => {
-      if (name === current) { scrollTo(0, 0); return; }
-      views.forEach(v => v.classList.toggle('is-active', v.dataset.view === name));
-      current = name; updateChrome(name); scrollTo(0, 0);
+    go = (name, anchor) => {
+      if (name !== current) { views.forEach(v => v.classList.toggle('is-active', v.dataset.view === name)); current = name; updateChrome(name); }
+      const el = anchor && document.getElementById(anchor);
+      el ? el.scrollIntoView() : scrollTo(0, 0);
     };
     go(nameFromHash());
     autoplay();
@@ -267,7 +249,6 @@
     return $$('.' + cls, root);
   };
   $$('[data-split]').forEach(el => splitWords(el));
-  splitWords($('.manifesto__text'), 'mw');
 
   /* ---------- Animaciones comunes a cualquier vista ---------- */
   const common = (v) => {
@@ -275,8 +256,6 @@
       gsap.from($$('.wi', el), { yPercent: 110, rotate: 4, duration: 1.1, stagger: .045, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
     });
     $$('.eyebrow', v).forEach(el => gsap.from(el, { opacity: 0, x: -20, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%' } }));
-    const nx = $('.next', v);
-    if (nx) gsap.from(nx, { clipPath: 'inset(0 100% 0 0 round 22px)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: nx, start: 'top 90%' } });
   };
 
   /* ---------- Animaciones propias de cada vista ---------- */
@@ -289,35 +268,15 @@
       const mq = $('.marquee__track');
       ScrollTrigger.create({ trigger: '.marquee', start: 'top bottom', end: 'bottom top',
         onUpdate: s => { const vel = gsap.utils.clamp(-6, 6, s.getVelocity() / 300); gsap.to(mq, { skewX: -vel, duration: .4, overwrite: true }); } });
-      gsap.fromTo('.mw', { opacity: .14 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: '.manifesto__text', start: 'top 75%', end: 'bottom 45%', scrub: true } });
-      gsap.from('.manifesto__sign', { opacity: 0, y: 30, duration: 1, scrollTrigger: { trigger: '.manifesto__sign', start: 'top 92%' } });
     },
-    mundos(v) {
+    servicios(v) {
       $$('.world', v).forEach((w, i) => {
         gsap.from(w, { clipPath: 'inset(100% 0 0 0 round 22px)', duration: 1.4, delay: .2 + i * .15, ease: 'expo.inOut' });
         gsap.from(w.querySelector('.ph'), { scale: 1.4, duration: 2, delay: .2 + i * .15, ease: 'expo.out' });
+        gsap.from(w.querySelector('.world__logo'), { scale: .7, opacity: 0, filter: 'blur(10px)', duration: 1.3, delay: .8 + i * .15, ease: 'expo.out' });
       });
-      gsap.timeline({ scrollTrigger: { trigger: '#reveal', start: 'top top', end: 'bottom bottom', scrub: 1 } })
-        .fromTo('.reveal__frame', { clipPath: 'inset(28% 32% 28% 32% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none' }, 0)
-        .fromTo('.reveal__frame .ph', { scale: 1.35 }, { scale: 1, ease: 'none' }, 0)
-        .fromTo('.reveal__l--1', { x: '-30vw' }, { x: 0, ease: 'none' }, 0)
-        .fromTo('.reveal__l--2', { x: '30vw' }, { x: 0, ease: 'none' }, 0)
-        .fromTo('.reveal__l--3', { x: '-20vw' }, { x: 0, ease: 'none' }, 0)
-        .fromTo('.reveal__veil', { background: 'rgba(8,7,5,.35)' }, { background: 'rgba(8,7,5,.6)', ease: 'none' }, .5);
-    },
-    disciplinas(v) {
-      gsap.from('.dcard', { y: 100, opacity: 0, duration: 1.1, stagger: .06, delay: .25, ease: 'expo.out' });
-      gsap.from('.disciplines__head .h2', { yPercent: 40, opacity: 0, duration: 1.2, delay: .1, ease: 'expo.out' });
-      const mm = gsap.matchMedia();
-      mm.add('(min-width: 901px)', () => {
-        const dist = () => track.scrollWidth - innerWidth;
-        gsap.to(track, {
-          x: () => -dist(), ease: 'none',
-          scrollTrigger: { trigger: '.disciplines', start: 'top top', end: () => '+=' + dist(), pin: '.disciplines__pin', scrub: 1, invalidateOnRefresh: true,
-            onUpdate: s => gsap.set('#discProgress', { scaleX: s.progress }) }
-        });
-      });
-      return () => mm.revert();
+      ScrollTrigger.batch($$('.svc__item', v), { start: 'top 92%',
+        onEnter: els => gsap.from(els, { y: 50, opacity: 0, duration: .9, stagger: .07, ease: 'expo.out' }) });
     },
     nosotros(v) {
       $$('[data-count]', v).forEach(el => {
@@ -327,31 +286,19 @@
       $$('.bento__cell', v).forEach(c => c.classList.remove('is-in'));
       ScrollTrigger.batch($$('.bento__cell', v), { start: 'top 90%',
         onEnter: els => { gsap.from(els, { y: 60, opacity: 0, scale: .96, duration: 1, stagger: .08, ease: 'expo.out' }); els.forEach(e => e.classList.add('is-in')); } });
-      $$('.process__item', v).forEach(it => gsap.from(it, { opacity: 0, y: 40, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: it, start: 'top 92%' } }));
       gsap.from('.coach', { y: 100, opacity: 0, duration: 1.2, stagger: .12, ease: 'expo.out', scrollTrigger: { trigger: '.coaches__grid', start: 'top 88%' } });
-      $$('.coach', v).forEach((c, i) => gsap.fromTo(c, { y: 0 }, { y: i % 2 ? -60 : 20, ease: 'none', scrollTrigger: { trigger: '.coaches__grid', start: 'top bottom', end: 'bottom top', scrub: true } }));
+      gsap.from('.tst__ctrl', { opacity: 0, y: 30, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.tst', start: 'top 85%' } });
+      autoplay();
     },
     horario(v) {
       gsap.from('.day', { y: 30, opacity: 0, duration: .8, stagger: .05, delay: .2, ease: 'expo.out' });
       gsap.from('.slot', { y: 30, opacity: 0, duration: .8, stagger: .06, delay: .35, ease: 'expo.out' });
       gsap.from('.filter', { opacity: 0, x: 30, duration: 1, delay: .3, ease: 'expo.out' });
     },
-    testimonios(v) {
-      gsap.from('.tst__q.is-active p', { opacity: 0, y: 60, clipPath: 'inset(0 0 100% 0)', duration: 1.2, delay: .2, ease: 'expo.out' });
-      gsap.from('.tst__ctrl', { opacity: 0, y: 30, duration: 1, delay: .5, ease: 'expo.out' });
-      gsap.fromTo('.gallery__row--a', { x: '0vw' }, { x: '-18vw', ease: 'none', scrollTrigger: { trigger: '.gallery', start: 'top bottom', end: 'bottom top', scrub: true } });
-      gsap.fromTo('.gallery__row--b', { x: '-24vw' }, { x: '0vw', ease: 'none', scrollTrigger: { trigger: '.gallery', start: 'top bottom', end: 'bottom top', scrub: true } });
-      autoplay();
-    },
     planes(v) {
       gsap.from('.plan', { y: 80, opacity: 0, rotateX: -15, duration: 1.2, stagger: .12, delay: .3, ease: 'expo.out' });
-      gsap.from('.cta__row > *', { yPercent: 110, duration: 1.3, stagger: .1, ease: 'expo.out', scrollTrigger: { trigger: '.cta', start: 'top 75%' } });
-      gsap.from('.cta__circle', { scale: 0, rotate: -90, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.cta', start: 'top 60%' } });
-    },
-    contacto(v) {
-      gsap.from('.contact__list li', { opacity: 0, x: -30, duration: .9, stagger: .08, delay: .3, ease: 'power3.out' });
-      gsap.from('.form', { opacity: 0, y: 60, duration: 1.2, delay: .4, ease: 'expo.out' });
-      gsap.from('.ph--map', { opacity: 0, y: 40, duration: 1, delay: .6, ease: 'expo.out' });
+      gsap.from('.contact__list li', { opacity: 0, x: -30, duration: .9, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '.contact', start: 'top 80%' } });
+      gsap.from('.form', { opacity: 0, y: 60, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.contact', start: 'top 80%' } });
     },
   };
 
@@ -378,9 +325,14 @@
 
   /* ---------- Transición entre vistas: cortina con el nombre de la sección ---------- */
   let busy = false;
-  go = (name) => {
+  const scrollToAnchor = (anchor, instant) => {
+    const el = anchor && document.getElementById(anchor);
+    const y = el ? el.getBoundingClientRect().top + scrollY - 80 : 0;
+    lenis ? lenis.scrollTo(y, instant ? { immediate: true, force: true } : { duration: 1.2 }) : scrollTo({ top: y, behavior: instant ? 'auto' : 'smooth' });
+  };
+  go = (name, anchor) => {
     if (busy) return;
-    if (name === current) { lenis ? lenis.scrollTo(0, { duration: 1.2 }) : scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (name === current) { scrollToAnchor(anchor); return; }
     busy = true; lenis && lenis.stop();
     const v = viewByName(name);
     $('#curtainTitle').textContent = v.dataset.title;
@@ -390,7 +342,7 @@
       .set(['#curtainTitle', '#curtainNum'], { yPercent: 120, opacity: 0 })
       .to('#curtain', { clipPath: 'inset(0% 0% 0% 0%)', duration: .9 })
       .to(['#curtainNum', '#curtainTitle'], { yPercent: 0, opacity: 1, duration: .8, stagger: .06, ease: 'expo.out' }, '-=.35')
-      .add(() => { unmountView(); mountView(name); })
+      .add(() => { unmountView(); mountView(name); if (anchor) { ScrollTrigger.refresh(); scrollToAnchor(anchor, true); } })
       .to(['#curtainNum', '#curtainTitle'], { yPercent: -120, opacity: 0, duration: .6, stagger: .04, ease: 'expo.in' }, '+=.25')
       .to('#curtain', { clipPath: 'inset(0% 0% 100% 0%)', duration: .9 }, '-=.2');
   };
@@ -399,7 +351,7 @@
   const startName = nameFromHash();
   gsap.set('.nav', { yPercent: -100 });
   loaderTimeline(false)
-    .to('.loader__logo', { scale: .92, opacity: 0, filter: 'blur(8px)', duration: .6, ease: 'expo.in' }, '-=.2')
+    .to('.loader__logo--dance', { scale: .92, opacity: 0, filter: 'blur(8px)', duration: .6, ease: 'expo.in' }, '-=.2')
     .to('.loader__glow', { opacity: 0, duration: .6 }, '<')
     .add(() => { history.replaceState(null, '', startName === 'inicio' && !location.hash ? location.pathname + location.search : '#' + startName); mountView(startName); })
     .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' })

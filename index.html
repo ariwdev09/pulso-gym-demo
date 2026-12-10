@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GYM FOREVER — Gym & Danza · La Oroya</title>
-  <meta name="description" content="Gym Forever es un gimnasio con clase de danza en Yauli, La Oroya. Gym de lunes a viernes de 8:00 a 22:00 y danza de lunes a sábado en tres turnos. Tu entrenador arma tu plan semanal y lo ves en la web." />
+  <title>Forever Gym &amp; Forever Dance · Yauli, La Oroya</title>
+  <meta name="description" content="Forever Gym y Forever Dance en Yauli, La Oroya. Gym de lunes a viernes de 8:00 a 22:00 y baile de lunes a sábado en tres turnos. Tu entrenador arma tu plan semanal y lo ves en la web." />
   <meta name="theme-color" content="#080705" />
   <link rel="icon" type="image/png" href="img/favicon.png" />
   <link rel="apple-touch-icon" href="img/icon-180.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
 
@@ -19,11 +19,17 @@
   <div class="loader" id="loader" aria-hidden="true">
     <div class="loader__inner">
       <div class="loader__glow"></div>
-      <div class="loader__logo">
-        <img src="img/logo.webp" alt="" width="900" height="417" fetchpriority="high" />
-        <i class="loader__shine"></i>
+      <div class="loader__logos">
+        <div class="loader__logo loader__logo--gym">
+          <img src="img/logo.webp" alt="" width="900" height="417" fetchpriority="high" />
+          <i class="loader__shine"></i>
+        </div>
+        <div class="loader__logo loader__logo--dance">
+          <img src="img/logo-dance.webp" alt="" width="720" height="700" />
+          <i class="loader__shine"></i>
+        </div>
       </div>
-      <p class="loader__tag">Gym &amp; danza · Yauli, La Oroya</p>
+      <p class="loader__tag">Forever Gym · Forever Dance</p>
       <div class="loader__bar"><i></i></div>
       <div class="loader__count"><span id="loaderCount">0</span>%</div>
     </div>
@@ -38,42 +44,38 @@
     <span class="curtain__num" id="curtainNum">01</span>
     <span class="curtain__title" id="curtainTitle">Inicio</span>
   </div>
-  <div class="pager" id="pager" aria-live="polite"><b id="pagerNow">01</b><span id="pagerTotal">/ 08</span><em id="pagerName">Inicio</em></div>
+  <div class="pager" id="pager" aria-live="polite"><b id="pagerNow">01</b><span id="pagerTotal">/ 06</span><em id="pagerName">Inicio</em></div>
 
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
-    <a href="#inicio" class="nav__logo" aria-label="Gym Forever inicio">
-      <img src="img/logo-sm.webp" alt="Gym Forever" class="nav__img" width="240" height="111" />
+    <a href="#inicio" class="nav__logo" aria-label="Forever Gym y Forever Dance, inicio">
+      <span class="logoswap" aria-hidden="true">
+        <img src="img/logo-sm.webp" alt="" class="logoswap__a" width="240" height="111" />
+        <img src="img/logo-dance-sm.webp" alt="" class="logoswap__b" width="200" height="194" />
+      </span>
     </a>
     <nav class="nav__links" aria-label="Principal">
-      <a href="#mundos" data-link="mundos" data-hover>Mundos</a>
-      <a href="#disciplinas" data-link="disciplinas" data-hover>Servicios</a>
+      <a href="#servicios" data-link="servicios" data-hover>Servicios</a>
       <a href="#nosotros" data-link="nosotros" data-hover>Nosotros</a>
       <a href="#horario" data-link="horario" data-hover>Horario</a>
-      <a href="#testimonios" data-link="testimonios" data-hover>Testimonios</a>
       <a href="#planes" data-link="planes" data-hover>Planes</a>
       <a href="#socios" data-link="socios" data-hover>Socios</a>
-      <a href="#contacto" data-link="contacto" data-hover>Contacto</a>
     </nav>
-    <a href="cuenta.html" class="btn btn--small btn--ghost magnetic nav__account" data-hover><span>Mi cuenta</span></a>
-    <a href="#contacto" class="btn btn--small magnetic" data-hover><span>Clase gratis</span></a>
+    <a href="cuenta.html" class="btn btn--small magnetic nav__account" data-hover><svg viewBox="0 0 24 24" class="nav__user"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Mi cuenta</span></a>
     <button class="nav__burger" id="burger" aria-label="Abrir menú" aria-expanded="false"><i></i><i></i></button>
   </header>
 
   <div class="menu" id="menu" aria-hidden="true">
+    <a href="cuenta.html" class="btn menu__account"><svg viewBox="0 0 24 24" class="nav__user"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Mi cuenta</span></a>
     <nav>
       <a href="#inicio" data-link="inicio">Inicio</a>
-      <a href="#mundos" data-link="mundos">Mundos</a>
-      <a href="#disciplinas" data-link="disciplinas">Servicios</a>
+      <a href="#servicios" data-link="servicios">Servicios</a>
       <a href="#nosotros" data-link="nosotros">Nosotros</a>
       <a href="#horario" data-link="horario">Horario</a>
-      <a href="#testimonios" data-link="testimonios">Testimonios</a>
       <a href="#planes" data-link="planes">Planes</a>
       <a href="#socios" data-link="socios">Socios</a>
-      <a href="#contacto" data-link="contacto">Contacto</a>
     </nav>
-    <a href="cuenta.html" class="btn" style="margin-top:28px;align-self:flex-start"><span>Mi cuenta</span></a>
-    <p class="menu__foot">Yauli, La Oroya · Junín<br/>Gym Lun–Vie 8:00–22:00<br/>Danza Lun–Sáb · 9–11 · 17–19 · 19–21</p>
+    <p class="menu__foot">Yauli, La Oroya · Junín<br/>Forever Gym: Lun–Vie 8:00–22:00<br/>Forever Dance: Lun–Sáb · 9–11 · 17–19 · 19–21</p>
   </div>
 
   <main id="top">
@@ -87,7 +89,7 @@
       </div>
 
       <div class="hero__content">
-        <p class="hero__kicker"><span class="dot"></span> Gym &amp; danza · Yauli, La Oroya</p>
+        <p class="hero__kicker"><span class="dot"></span> Forever Gym &amp; Forever Dance · Yauli, La Oroya</p>
 
         <h1 class="hero__title">
           <span class="line"><span class="line__in">Entrena</span></span>
@@ -103,8 +105,8 @@
         <div class="hero__bottom">
           <p class="hero__lead">Un solo lugar para entrenar y bailar. Tu entrenador te arma el plan de cada semana, tú entrenas a tu ritmo de lunes a viernes, de 8:00 a 22:00.</p>
           <div class="hero__ctas">
-            <a href="#contacto" class="btn magnetic" data-hover><span>Reserva tu clase gratis</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-            <a href="#mundos" class="btn btn--ghost magnetic" data-hover><span>Explorar</span></a>
+            <a href="#clase-gratis" class="btn magnetic" data-hover><span>Reserva tu clase gratis</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a href="#servicios" class="btn btn--ghost magnetic" data-hover><span>Ver servicios</span></a>
           </div>
         </div>
       </div>
@@ -130,230 +132,107 @@
       </div>
     </section>
 
-    <!-- ============ MANIFESTO ============ -->
-    <section class="manifesto">
-      <p class="eyebrow">(01) — Manifiesto</p>
-      <p class="manifesto__text" data-words>
-        No somos un gimnasio más. Somos el lugar donde la disciplina del hierro se encuentra con la libertad del movimiento. Aquí vienes a ponerte fuerte, a perder el miedo al espejo y a descubrir que tu cuerpo también sabe bailar.
-      </p>
-      <div class="manifesto__sign">
-        <div class="ph ph--round" data-label="Foto fundador/a"></div>
-        <div><strong>Nombre del fundador/a</strong><span>Fundador/a de Gym Forever</span></div>
-      </div>
-    </section>
-
     </div>
 
-    <div class="view" data-view="mundos" data-title="Dos mundos">
-    <!-- ============ DOS MUNDOS ============ -->
-    <section class="worlds" id="mundos">
+    <div class="view" data-view="servicios" data-title="Servicios">
+    <!-- ============ DOS MUNDOS + SERVICIOS ============ -->
+    <section class="worlds" id="servicios">
       <div class="section-head">
-        <p class="eyebrow">(02) — Dos mundos, una misma fuerza</p>
-        <h2 class="h2" data-split>Elige tu energía.<br/><em>O quédate con las dos.</em></h2>
+        <p class="eyebrow">(02) — Servicios</p>
+        <h2 class="h2" data-split>Dos marcas, <em>una misma fuerza.</em></h2>
       </div>
 
       <div class="worlds__grid">
-        <article class="world world--gym" data-hover data-cursor="Gym">
-          <div class="ph" data-label="Zona de pesas / funcional · 1200×1600"></div>
+        <article class="world world--gym" data-hover data-cursor="Entrena">
+          <div class="ph"><img src="img/hero-forever.webp" alt="" loading="lazy" /></div>
           <div class="world__shade"></div>
+          <img class="world__logo" src="img/logo.webp" alt="Forever Gym" width="900" height="417" loading="lazy" />
           <div class="world__info">
-            <span class="world__num">A</span>
-            <h3>Zona<br/>Fuerza</h3>
-            <p>Peso libre, máquinas y cardio. Tu entrenador te arma un plan por semanas y tú lo sigues a tu ritmo, cuando puedas.</p>
-            <ul class="tags"><li>Peso libre</li><li>Máquinas</li><li>Cardio</li><li>Plan semanal</li></ul>
+            <h3>Forever Gym</h3>
+            <p>Peso libre, máquinas y cardio. Tu entrenador te arma un plan por semanas y tú lo sigues a tu ritmo.</p>
+            <ul class="tags"><li>Lun–Vie 8:00–22:00</li><li>Plan semanal</li></ul>
           </div>
         </article>
-        <article class="world world--dance" data-hover data-cursor="Danza">
-          <div class="ph" data-label="Sala de danza con espejos · 1200×1600"></div>
+        <article class="world world--dance" data-hover data-cursor="Baila">
+          <div class="ph world__bg-dance"></div>
           <div class="world__shade"></div>
+          <img class="world__logo world__logo--dance" src="img/logo-dance.webp" alt="Forever Dance" width="720" height="700" loading="lazy" />
           <div class="world__info">
-            <span class="world__num">B</span>
-            <h3>Estudio<br/>Danza</h3>
-            <p>Una sola clase, muchos ritmos. Tu profe baila contigo salsa, bachata, electrónica y más, y te impulsa a crecer clase a clase.</p>
-            <ul class="tags"><li>Salsa</li><li>Bachata</li><li>Electrónica</li><li>Y más</li></ul>
+            <h3>Forever Dance</h3>
+            <p>Una sola clase, muchos ritmos: salsa, bachata, electrónica y más. Tu profe baila contigo y te impulsa a crecer.</p>
+            <ul class="tags"><li>Lun–Sáb · 3 turnos</li><li>Todos los niveles</li></ul>
           </div>
         </article>
       </div>
-    </section>
 
-    <!-- ============ MEDIA REVEAL ============ -->
-    <section class="reveal" id="reveal">
-      <div class="reveal__sticky">
-        <div class="reveal__frame">
-          <div class="ph ph--reveal" data-label="Foto/video grupal a pantalla completa · 1920×1080"></div>
-          <div class="reveal__veil"></div>
-        </div>
-        <h2 class="reveal__title">
-          <span class="reveal__l reveal__l--1">Tu cuerpo</span>
-          <span class="reveal__l reveal__l--2"><em>tiene</em> algo</span>
-          <span class="reveal__l reveal__l--3">que decir.</span>
-        </h2>
+      <div class="svc">
+        <article class="svc__item"><span class="svc__tag">Gym</span><h3>Peso libre</h3><p>Mancuernas, barras y discos para trabajar tu fuerza.</p></article>
+        <article class="svc__item"><span class="svc__tag">Gym</span><h3>Máquinas y cardio</h3><p>Máquinas guiadas para cada músculo y cardio para tu resistencia.</p></article>
+        <article class="svc__item"><span class="svc__tag">Gym</span><h3>Plan semanal en la web</h3><p>Tu rutina de cada día, con imagen de cada ejercicio, series y repeticiones.</p></article>
+        <article class="svc__item"><span class="svc__tag">Gym</span><h3>Asesoría el primer día</h3><p>Te damos consejos de técnica y te explicamos cómo seguir tu plan.</p></article>
+        <article class="svc__item svc__item--dance"><span class="svc__tag">Forever Dance</span><h3>Clase de baile</h3><p>Salsa, bachata, electrónica y más ritmos en una misma clase.</p></article>
+        <article class="svc__item"><span class="svc__tag">Socios</span><h3>Alimentación</h3><p>Desayuno, media mañana, almuerzo y cena recomendados para cada día.</p></article>
       </div>
     </section>
-
     </div>
 
-    <div class="view" data-view="disciplinas" data-title="Servicios">
-    <!-- ============ DISCIPLINAS (horizontal) ============ -->
-    <section class="disciplines" id="disciplinas">
-      <div class="disciplines__pin">
-        <div class="disciplines__head">
-          <p class="eyebrow">(03) — Servicios</p>
-          <h2 class="h2">Todo lo que<br/><em>necesitas.</em></h2>
-          <div class="disciplines__progress"><i id="discProgress"></i></div>
-        </div>
-        <div class="disciplines__track" id="discTrack">
-          <!-- cards generadas desde main.js -->
-        </div>
-      </div>
-    </section>
-
-    </div>
-
-    <div class="view" data-view="nosotros" data-title="Por qué Forever">
-    <!-- ============ VENTAJAS ============ -->
+    <div class="view" data-view="nosotros" data-title="Nosotros">
+    <!-- ============ NOSOTROS: equipo + testimonios ============ -->
     <section class="benefits">
       <div class="section-head section-head--row">
         <div>
-          <p class="eyebrow">(04) — Por qué Gym Forever</p>
-          <h2 class="h2" data-split>Resultados que <em>se sienten</em><br/>y se ven.</h2>
+          <p class="eyebrow">(03) — Nosotros</p>
+          <h2 class="h2" data-split>Quienes <em>te empujan</em><br/>a seguir.</h2>
         </div>
-        <p class="section-head__aside">Tu entrenador crea tu plan, te da los ejercicios de cada semana y tú entrenas a tu hora, sin depender de nadie.</p>
+        <p class="section-head__aside">Tu entrenador crea tu plan y te deja los ejercicios de cada semana. Tu profe de baile te impulsa a crecer clase a clase.</p>
       </div>
 
-      <div class="bento">
+      <div class="bento bento--short">
         <div class="bento__cell bento__cell--stat">
           <span class="stat"><b data-count="14">0</b>h</span>
-          <p>Horas de gym cada día, de lunes a viernes de 8:00 a 22:00.</p>
-        </div>
-        <div class="bento__cell bento__cell--img">
-          <div class="ph" data-label="Sala de entrenamiento · 1200×800"></div>
-          <div class="bento__caption"><span>01</span> Tu plan, a tu ritmo.</div>
+          <p>De gym cada día, de lunes a viernes de 8:00 a 22:00.</p>
         </div>
         <div class="bento__cell bento__cell--stat bento__cell--blue">
           <span class="stat"><b data-count="3">0</b></span>
-          <p>Turnos de danza al día, de lunes a sábado: mañana, tarde y noche.</p>
-        </div>
-        <div class="bento__cell bento__cell--feature">
-          <svg viewBox="0 0 48 48" class="ico"><path d="M6 24h8l5-12 10 24 5-12h8"/></svg>
-          <h3>Asesoría el primer día</h3>
-          <p>En tu primera visita te damos consejos de técnica y te explicamos cómo seguir tu plan.</p>
-        </div>
-        <div class="bento__cell bento__cell--feature">
-          <svg viewBox="0 0 48 48" class="ico"><circle cx="24" cy="24" r="16"/><path d="M24 14v10l7 5"/></svg>
-          <h3>Plan semanal en la web</h3>
-          <p>Cada semana ves en tu cuenta la rutina de cada día, con fotos, series y repeticiones.</p>
-        </div>
-        <div class="bento__cell bento__cell--feature">
-          <svg viewBox="0 0 48 48" class="ico"><path d="M10 38c4-10 24-10 28 0"/><circle cx="24" cy="17" r="7"/></svg>
-          <h3>Comunidad</h3>
-          <p>Una clase de danza que te saca del estrés y una profe que te impulsa a seguir adelante.</p>
+          <p>Turnos de baile al día, de lunes a sábado: mañana, tarde y noche.</p>
         </div>
         <div class="bento__cell bento__cell--stat">
-          <span class="stat"><b data-count="98">0</b>%</span>
-          <p>De alumnos renuevan su membresía.<sup>*</sup></p>
+          <span class="stat"><b data-count="485">0</b></span>
+          <p>Ejercicios con imagen animada para que entrenes con buena técnica.</p>
         </div>
       </div>
-      <p class="footnote">* Cifras de ejemplo. Reemplazar con datos reales del gimnasio.</p>
-    </section>
 
-    <!-- ============ PROCESO ============ -->
-    <section class="process">
-      <p class="eyebrow">(05) — Tu primer mes</p>
-      <ol class="process__list">
-        <li class="process__item" data-hover data-cursor="Paso">
-          <span class="process__n">01</span>
-          <h3>Visítanos</h3>
-          <p>Conoce el espacio y elige: gym, danza o los dos.</p>
-          <div class="process__img ph" data-label="Recepción"></div>
-        </li>
-        <li class="process__item" data-hover data-cursor="Paso">
-          <span class="process__n">02</span>
-          <h3>Asesoría</h3>
-          <p>El primer día te damos consejos y vemos juntos tu objetivo.</p>
-          <div class="process__img ph" data-label="Asesoría"></div>
-        </li>
-        <li class="process__item" data-hover data-cursor="Paso">
-          <span class="process__n">03</span>
-          <h3>Tu plan semanal</h3>
-          <p>Tu entrenador te deja la rutina de cada semana en tu cuenta de la web.</p>
-          <div class="process__img ph" data-label="Rutina"></div>
-        </li>
-        <li class="process__item" data-hover data-cursor="Paso">
-          <span class="process__n">04</span>
-          <h3>A tu ritmo</h3>
-          <p>Entrenas a tu hora, semana a semana, y ves tu avance.</p>
-          <div class="process__img ph" data-label="Antes / después"></div>
-        </li>
-      </ol>
-    </section>
-
-    </div>
-
-    <div class="view" data-view="horario" data-title="Horario">
-    <!-- ============ HORARIO ============ -->
-    <section class="schedule" id="horario">
-      <div class="section-head section-head--row">
-        <div>
-          <p class="eyebrow">(06) — Horario</p>
-          <h2 class="h2" data-split>Encuentra <em>tu hora.</em></h2>
-        </div>
-        <div class="filter" role="tablist" aria-label="Filtrar por tipo">
-          <button class="filter__btn is-active" data-filter="all" data-hover>Todo</button>
-          <button class="filter__btn" data-filter="gym" data-hover>Gym</button>
-          <button class="filter__btn" data-filter="dance" data-hover>Danza</button>
-        </div>
-      </div>
-      <div class="days" role="tablist" aria-label="Día" id="days"></div>
-      <div class="slots" id="slots"></div>
-      <p class="footnote">Gym: lunes a viernes de 8:00 a 22:00. Danza: lunes a sábado, de 9:00 a 11:00, de 17:00 a 19:00 y de 19:00 a 21:00.</p>
-    </section>
-
-    <!-- ============ COACHES ============ -->
-    <section class="coaches">
-      <div class="section-head">
-        <p class="eyebrow">(07) — El equipo</p>
-        <h2 class="h2" data-split>Quienes <em>te empujan</em><br/>a seguir.</h2>
-      </div>
       <div class="coaches__grid coaches__grid--duo">
         <article class="coach" data-hover data-cursor="Hola">
-          <div class="coach__img"><div class="ph" data-label="Entrenador · 800×1000"></div></div>
-          <div class="coach__meta"><h3>Nombre del entrenador</h3><span>Entrenador · Gym</span><p>Crea tu plan y te deja los ejercicios de cada semana en la web. El primer día te da consejos para empezar bien.</p></div>
+          <div class="coach__img"><div class="ph coach__logo"><img src="img/logo.webp" alt="" loading="lazy" /></div></div>
+          <div class="coach__meta"><h3>Nombre del entrenador</h3><span>Entrenador · Forever Gym</span><p>Crea tu plan y te deja los ejercicios de cada semana en la web. El primer día te da consejos para empezar bien.</p></div>
         </article>
         <article class="coach" data-hover data-cursor="Hola">
-          <div class="coach__img"><div class="ph" data-label="Profe de danza · 800×1000"></div></div>
-          <div class="coach__meta"><h3>Nombre de la profe</h3><span>Profesora · Clase de danza</span><p>Baila contigo salsa, bachata, electrónica y más. Te impulsa a crecer y a seguir adelante.</p></div>
+          <div class="coach__img"><div class="ph coach__logo"><img src="img/logo-dance.webp" alt="" loading="lazy" /></div></div>
+          <div class="coach__meta"><h3>Nombre de la profe</h3><span>Profesora · Forever Dance</span><p>Baila contigo salsa, bachata, electrónica y más. Te impulsa a crecer y a seguir adelante.</p></div>
         </article>
       </div>
     </section>
 
-    </div>
-
-    <div class="view" data-view="testimonios" data-title="Testimonios">
-    <!-- ============ TESTIMONIOS ============ -->
     <section class="testimonials">
-      <p class="eyebrow">(08) — Lo que dicen</p>
+      <p class="eyebrow">Lo que dicen</p>
       <div class="tst" id="tst">
         <div class="tst__quotes">
           <blockquote class="tst__q is-active">
-            <p>“Entré por la clase de danza y terminé enganchada con las pesas. Bajé 8 kilos y, lo mejor, ahora bailo sin vergüenza.”</p>
-            <footer><div class="ph ph--round" data-label="Foto"></div><div><strong>Camila R.</strong><span>Alumna hace 1 año · Danza + Fuerza</span></div></footer>
+            <p>“Entré por la clase de baile y terminé enganchada con las pesas. Bajé 8 kilos y ahora bailo sin vergüenza.”</p>
+            <footer><div class="ph ph--round"></div><div><strong>Camila R.</strong><span>Alumna hace 1 año · Gym + Dance</span></div></footer>
           </blockquote>
           <blockquote class="tst__q">
             <p>“Trabajo por turnos y no puedo ir siempre a la misma hora. Con mi plan en la web sé exactamente qué hacer cada día.”</p>
-            <footer><div class="ph ph--round" data-label="Foto"></div><div><strong>Diego M.</strong><span>Alumno hace 8 meses · Fuerza</span></div></footer>
+            <footer><div class="ph ph--round"></div><div><strong>Diego M.</strong><span>Alumno hace 8 meses · Forever Gym</span></div></footer>
           </blockquote>
           <blockquote class="tst__q">
-            <p>“Mi hija y yo venimos juntas a la clase de danza. Un día salsa, otro bachata, otro electrónica: nunca es igual.”</p>
-            <footer><div class="ph ph--round" data-label="Foto"></div><div><strong>Lucía y Valeria P.</strong><span>Alumnas hace 6 meses · Danza</span></div></footer>
-          </blockquote>
-          <blockquote class="tst__q">
-            <p>“El primer día me explicaron la técnica y desde ahí sigo mi rutina semana a semana. Ya no entreno a ciegas.”</p>
-            <footer><div class="ph ph--round" data-label="Foto"></div><div><strong>Andrés T.</strong><span>Alumno hace 2 años · Gym</span></div></footer>
+            <p>“Mi hija y yo venimos juntas a Forever Dance. Un día salsa, otro bachata, otro electrónica: nunca es igual.”</p>
+            <footer><div class="ph ph--round"></div><div><strong>Lucía y Valeria P.</strong><span>Alumnas hace 6 meses · Forever Dance</span></div></footer>
           </blockquote>
         </div>
         <div class="tst__ctrl">
-          <span class="tst__count"><b id="tstNow">01</b> / <span id="tstTotal">04</span></span>
+          <span class="tst__count"><b id="tstNow">01</b> / <span id="tstTotal">03</span></span>
           <div class="tst__bar"><i id="tstBar"></i></div>
           <button class="tst__btn magnetic" id="tstPrev" aria-label="Anterior" data-hover><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
           <button class="tst__btn magnetic" id="tstNext" aria-label="Siguiente" data-hover><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -361,138 +240,136 @@
       </div>
       <p class="footnote">Testimonios de ejemplo — reemplazar con testimonios reales.</p>
     </section>
+    </div>
 
+    <div class="view" data-view="horario" data-title="Horario">
+    <!-- ============ HORARIO ============ -->
+    <section class="schedule" id="horario">
+      <div class="section-head section-head--row">
+        <div>
+          <p class="eyebrow">(04) — Horario</p>
+          <h2 class="h2" data-split>Encuentra <em>tu hora.</em></h2>
+        </div>
+        <div class="filter" role="tablist" aria-label="Filtrar por tipo">
+          <button class="filter__btn is-active" data-filter="all" data-hover>Todo</button>
+          <button class="filter__btn" data-filter="gym" data-hover>Gym</button>
+          <button class="filter__btn" data-filter="dance" data-hover>Dance</button>
+        </div>
+      </div>
+      <div class="days" role="tablist" aria-label="Día" id="days"></div>
+      <div class="slots" id="slots"></div>
+      <p class="footnote">Forever Gym: lunes a viernes de 8:00 a 22:00. Forever Dance: lunes a sábado, de 9:00 a 11:00, de 17:00 a 19:00 y de 19:00 a 21:00.</p>
+    </section>
     </div>
 
     <div class="view" data-view="planes" data-title="Planes">
     <!-- ============ PLANES ============ -->
     <section class="plans" id="planes">
       <div class="section-head section-head--center">
-        <p class="eyebrow">(09) — Membresías</p>
+        <p class="eyebrow">(05) — Planes</p>
         <h2 class="h2" data-split>Sin matrícula.<br/><em>Sin letras chiquitas.</em></h2>
       </div>
       <div class="plans__grid">
         <article class="plan" data-tilt>
-          <h3>Gym</h3>
+          <img class="plan__logo" src="img/logo-sm.webp" alt="" width="240" height="111" loading="lazy" />
+          <h3>Forever Gym</h3>
           <p class="plan__desc">Acceso a la sala de entrenamiento con tu plan semanal.</p>
           <p class="plan__price"><small>S/</small>129<span>/mes</span></p>
           <ul><li>Lun–Vie de 8:00 a 22:00</li><li>Rutina semanal en la web</li><li>Asesoría el primer día</li></ul>
-          <a href="#contacto" class="btn btn--ghost btn--block" data-hover><span>Elegir plan</span></a>
+          <a href="#clase-gratis" class="btn btn--ghost btn--block" data-hover data-plan="Forever Gym"><span>Elegir plan</span></a>
         </article>
         <article class="plan plan--featured" data-tilt>
           <span class="plan__badge">Más elegido</span>
+          <div class="plan__logos"><img src="img/logo-sm.webp" alt="" width="240" height="111" loading="lazy" /><img src="img/logo-dance-sm.webp" alt="" width="200" height="194" loading="lazy" /></div>
           <h3>Forever Total</h3>
-          <p class="plan__desc">Lo mejor de los dos mundos. Entrena y baila sin límites.</p>
+          <p class="plan__desc">Gym y baile en un solo plan. Entrena y baila sin límites.</p>
           <p class="plan__price"><small>S/</small>189<span>/mes</span></p>
-          <ul><li>Todo el plan Gym</li><li>Danza de lunes a sábado, 3 turnos</li><li>Alimentación recomendada en la web</li></ul>
-          <a href="#contacto" class="btn btn--block" data-hover><span>Empezar ahora</span></a>
+          <ul><li>Todo Forever Gym</li><li>Forever Dance de lunes a sábado</li><li>Alimentación recomendada en la web</li></ul>
+          <a href="#clase-gratis" class="btn btn--block" data-hover data-plan="Forever Total"><span>Empezar ahora</span></a>
         </article>
         <article class="plan" data-tilt>
-          <h3>Danza</h3>
-          <p class="plan__desc">La clase de danza: un profe, muchos ritmos.</p>
+          <img class="plan__logo plan__logo--dance" src="img/logo-dance-sm.webp" alt="" width="200" height="194" loading="lazy" />
+          <h3>Forever Dance</h3>
+          <p class="plan__desc">La clase de baile: una profe, muchos ritmos.</p>
           <p class="plan__price"><small>S/</small>139<span>/mes</span></p>
           <ul><li>Lun–Sáb: 9–11, 17–19 o 19–21</li><li>Salsa, bachata, electrónica y más</li><li>Todos los niveles</li></ul>
-          <a href="#contacto" class="btn btn--ghost btn--block" data-hover><span>Elegir plan</span></a>
+          <a href="#clase-gratis" class="btn btn--ghost btn--block" data-hover data-plan="Forever Dance"><span>Elegir plan</span></a>
         </article>
       </div>
       <p class="footnote footnote--center">Precios referenciales. Ajustar según la tarifa real del gimnasio.</p>
     </section>
 
-    <!-- ============ GALERÍA ============ -->
-    <section class="gallery" aria-label="Galería">
-      <div class="gallery__row gallery__row--a">
-        <div class="ph" data-label="Galería 1"></div><div class="ph" data-label="Galería 2"></div><div class="ph" data-label="Galería 3"></div><div class="ph" data-label="Galería 4"></div><div class="ph" data-label="Galería 5"></div>
-      </div>
-      <div class="gallery__row gallery__row--b">
-        <div class="ph" data-label="Galería 6"></div><div class="ph" data-label="Galería 7"></div><div class="ph" data-label="Galería 8"></div><div class="ph" data-label="Galería 9"></div><div class="ph" data-label="Galería 10"></div>
-      </div>
-      <p class="gallery__tag">@gymforever</p>
-    </section>
-
-    <!-- ============ CTA ============ -->
-    <section class="cta">
-      <h2 class="cta__title">
-        <span class="cta__row"><span>Tu primera</span></span>
-        <span class="cta__row cta__row--serif"><em>clase</em></span>
-        <span class="cta__row"><span>es gratis</span></span>
-      </h2>
-      <a href="#contacto" class="cta__circle magnetic" data-hover><span>Reservar</span></a>
-    </section>
-
-    </div>
-
-    <div class="view" data-view="socios" data-title="Zona de socios">
-    <!-- ============ ZONA DE SOCIOS ============ -->
-    <section class="members">
-      <div class="section-head section-head--row">
-        <div>
-          <p class="eyebrow">(10) — Zona de socios</p>
-          <h2 class="h2" data-split>Tu semana,<br/><em>en tu bolsillo.</em></h2>
-        </div>
-        <p class="section-head__aside">Crea tu cuenta y tu entrenador te arma la semana: rutina de cada día con fotos de cada ejercicio, recomendaciones de alimentación y aviso antes de que venza tu plan.</p>
-      </div>
-      <div class="members__grid">
-        <div class="members__mock" aria-hidden="true">
-          <div class="mock__bar"><span></span><span></span><span></span></div>
-          <div class="mock__status"><i></i><div><b>Plan Gym mensual activo</b><small>Vence el 7 de enero · quedan 21 días</small></div></div>
-          <div class="mock__week">
-            <div><small>LUN</small><b>8</b><em>Pierna A</em></div><div class="on"><small>MAR</small><b>9</b><em>Empuje</em></div><div><small>MIÉ</small><b>10</b><em class="r">Descanso</em></div><div><small>JUE</small><b>11</b><em>Tracción</em></div><div><small>VIE</small><b>12</b><em>Full body</em></div><div><small>SÁB</small><b>13</b><em class="r">Libre</em></div><div><small>DOM</small><b>14</b><em class="r">—</em></div>
-          </div>
-          <div class="mock__ex"><div class="ph" data-label=""></div><div><b>Press de banca</b><small>Pecho</small></div><span>4 × 8</span></div>
-          <div class="mock__ex"><div class="ph" data-label=""></div><div><b>Press militar</b><small>Hombros</small></div><span>3 × 10</span></div>
-          <div class="mock__ex"><div class="ph" data-label=""></div><div><b>Fondos de tríceps</b><small>Brazos</small></div><span>3 × 12</span></div>
-        </div>
-        <ul class="members__list">
-          <li><span>01</span><div><h3>Mi semana</h3><p>Cada día ves la rutina que te asignó tu entrenador, con fotos, series y repeticiones.</p></div></li>
-          <li><span>02</span><div><h3>Alimentación</h3><p>Desayuno, almuerzo y cena recomendados para cada día, según tu objetivo.</p></div></li>
-          <li><span>03</span><div><h3>Biblioteca de ejercicios</h3><p>Todos los ejercicios y rutinas del gym explicados, para que entrenes con buena técnica.</p></div></li>
-          <li><span>04</span><div><h3>Aviso de vencimiento</h3><p>Te avisamos antes de que venza tu plan para que no pierdas el ritmo.</p></div></li>
-        </ul>
-      </div>
-      <div class="members__cta">
-        <a href="cuenta.html#registro" class="btn magnetic" data-hover><span>Crear mi cuenta</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a href="cuenta.html" class="btn btn--ghost magnetic" data-hover><span>Ya tengo cuenta</span></a>
-      </div>
-    </section>
-    </div>
-
-    <div class="view" data-view="contacto" data-title="Contacto">
-    <!-- ============ CONTACTO ============ -->
-    <section class="contact" id="contacto">
+    <!-- ============ CLASE GRATIS + CONTACTO ============ -->
+    <section class="contact" id="clase-gratis">
       <div class="contact__info">
-        <p class="eyebrow">(11) — Contacto</p>
-        <h2 class="h2" data-split>Hablemos.<br/><em>Te esperamos.</em></h2>
+        <p class="eyebrow">Tu primera clase es gratis</p>
+        <h2 class="h2" data-split>Ven a <em>probar.</em></h2>
         <ul class="contact__list">
-          <li><span>Dirección</span><a href="#" data-hover>Dirección por confirmar · Yauli, La Oroya</a></li>
+          <li><span>Dirección</span><p>Dirección por confirmar · Yauli, La Oroya</p></li>
           <li><span>WhatsApp</span><a href="https://wa.me/51924522339" target="_blank" rel="noopener" data-hover>+51 924 522 339</a></li>
-          <li><span>Correo</span><a href="mailto:hola@gymforever.pe" data-hover>hola@gymforever.pe</a></li>
-          <li><span>Horario</span><p>Gym: Lun–Vie 8:00–22:00<br/>Danza: Lun–Sáb 9–11 · 17–19 · 19–21</p></li>
+          <li><span>Horario</span><p>Forever Gym: Lun–Vie 8:00–22:00<br/>Forever Dance: Lun–Sáb 9–11 · 17–19 · 19–21</p></li>
         </ul>
-        <div class="ph ph--map" data-label="Mapa Google Maps (iframe)"></div>
       </div>
 
       <form class="form" id="form" novalidate>
+        <p class="form__title">Reserva tu clase gratis</p>
         <div class="form__field">
           <input type="text" id="f-name" name="name" required placeholder=" " autocomplete="name" />
           <label for="f-name">Tu nombre</label>
         </div>
         <div class="form__field">
-          <input type="tel" id="f-phone" name="phone" required placeholder=" " autocomplete="tel" />
-          <label for="f-phone">WhatsApp / teléfono</label>
+          <input type="tel" id="f-phone" name="phone" required placeholder=" " autocomplete="tel" inputmode="tel" />
+          <label for="f-phone">Tu celular</label>
         </div>
         <fieldset class="form__chips">
           <legend>Me interesa</legend>
-          <label><input type="checkbox" name="interest" value="Gym" /><span data-hover>Gym</span></label>
-          <label><input type="checkbox" name="interest" value="Danza" /><span data-hover>Clase de danza</span></label>
-          <label><input type="checkbox" name="interest" value="Plan semanal" /><span data-hover>Plan semanal</span></label>
+          <label><input type="checkbox" name="interest" value="Forever Gym" /><span data-hover>Forever Gym</span></label>
+          <label><input type="checkbox" name="interest" value="Forever Dance" /><span data-hover>Forever Dance</span></label>
+          <label><input type="checkbox" name="interest" value="Forever Total" /><span data-hover>Los dos</span></label>
         </fieldset>
         <div class="form__field">
-          <textarea id="f-msg" name="message" rows="3" placeholder=" "></textarea>
-          <label for="f-msg">Cuéntanos tu objetivo (opcional)</label>
+          <textarea id="f-msg" name="message" rows="2" placeholder=" "></textarea>
+          <label for="f-msg">Día u hora que prefieres (opcional)</label>
         </div>
-        <button type="submit" class="btn btn--block magnetic" data-hover><span>Quiero mi clase gratis</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button type="submit" class="btn btn--block magnetic" data-hover><span>Enviar por WhatsApp</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <p class="form__note">Se abrirá WhatsApp con tu mensaje listo para enviar al gym.</p>
         <p class="form__ok" id="formOk" role="status"></p>
       </form>
+    </section>
+    </div>
+
+    <div class="view" data-view="socios" data-title="Socios">
+    <!-- ============ ZONA DE SOCIOS ============ -->
+    <section class="members">
+      <div class="section-head section-head--row">
+        <div>
+          <p class="eyebrow">(06) — Zona de socios</p>
+          <h2 class="h2" data-split>Tu semana,<br/><em>en tu bolsillo.</em></h2>
+        </div>
+        <p class="section-head__aside">Crea tu cuenta y tu entrenador te arma la semana: rutina de cada día con la imagen de cada ejercicio, alimentación y aviso antes de que venza tu plan.</p>
+      </div>
+      <div class="members__grid">
+        <div class="members__mock" aria-hidden="true">
+          <div class="mock__bar"><span></span><span></span><span></span></div>
+          <div class="mock__status"><i></i><div><b>Plan Forever Gym activo</b><small>Vence el 7 de enero · quedan 21 días</small></div></div>
+          <div class="mock__week">
+            <div><small>LUN</small><b>8</b><em>Pierna A</em></div><div class="on"><small>MAR</small><b>9</b><em>Empuje</em></div><div><small>MIÉ</small><b>10</b><em class="r">Descanso</em></div><div><small>JUE</small><b>11</b><em>Tracción</em></div><div><small>VIE</small><b>12</b><em>Full body</em></div><div><small>SÁB</small><b>13</b><em class="r">Libre</em></div><div><small>DOM</small><b>14</b><em class="r">—</em></div>
+          </div>
+          <div class="mock__ex"><div class="ph"><img src="ejercicios/pecho/press-de-banca-con-barra.webp" alt="" loading="lazy" onerror="this.remove()" /></div><div><b>Press de banca</b><small>Pecho</small></div><span>4 × 8</span></div>
+          <div class="mock__ex"><div class="ph"><img src="ejercicios/hombros/press-militar-de-pie.webp" alt="" loading="lazy" onerror="this.remove()" /></div><div><b>Press militar</b><small>Hombros</small></div><span>3 × 10</span></div>
+          <div class="mock__ex"><div class="ph"><img src="ejercicios/triceps/fondos-en-banco.webp" alt="" loading="lazy" onerror="this.remove()" /></div><div><b>Fondos en banco</b><small>Tríceps</small></div><span>3 × 12</span></div>
+        </div>
+        <ul class="members__list">
+          <li><span>01</span><div><h3>Mi semana</h3><p>Cada día ves la rutina que te asignó tu entrenador: series, repeticiones, tiempo y descanso.</p></div></li>
+          <li><span>02</span><div><h3>Alimentación</h3><p>Desayuno, media mañana, almuerzo y cena recomendados para cada día.</p></div></li>
+          <li><span>03</span><div><h3>Biblioteca de ejercicios</h3><p>Todos los ejercicios con su imagen animada, para entrenar con buena técnica.</p></div></li>
+          <li><span>04</span><div><h3>Aviso de vencimiento</h3><p>Te avisamos antes de que venza tu plan para que no pierdas el ritmo.</p></div></li>
+        </ul>
+      </div>
+      <div class="members__cta">
+        <a href="cuenta.html" class="btn magnetic" data-hover><span>Entrar a mi cuenta</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="cuenta.html#registro" class="btn btn--ghost magnetic" data-hover><span>Crear mi cuenta</span></a>
+      </div>
     </section>
     </div>
   </main>
@@ -500,7 +377,7 @@
   <!-- ============ FOOTER ============ -->
   <footer class="footer">
     <div class="footer__top">
-      <p>Gym &amp; danza<br/>en Yauli, La Oroya.</p>
+      <div class="footer__brand"><img src="img/logo-sm.webp" alt="Forever Gym" width="240" height="111" /><img src="img/logo-dance-sm.webp" alt="Forever Dance" width="200" height="194" /><p>Gym y baile<br/>en Yauli, La Oroya.</p></div>
       <nav>
         <a href="#" data-hover>Instagram</a>
         <a href="#" data-hover>TikTok</a>
@@ -513,8 +390,8 @@
       <span>F</span><span>O</span><span>R</span><span>E</span><span>V</span><span>E</span><span>R</span>
     </div>
     <div class="footer__bottom">
-      <span>© 2026 Gym Forever. Todos los derechos reservados.</span>
-      <span>Diseño web — Demo de presentación</span>
+      <span>© 2026 Forever Gym · Forever Dance. Todos los derechos reservados.</span>
+      <a href="cuenta.html" data-hover>Mi cuenta →</a>
     </div>
   </footer>
 
@@ -525,6 +402,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="main.js?v=11"></script>
+  <script src="main.js?v=13"></script>
 </body>
 </html>

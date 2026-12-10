@@ -63,7 +63,7 @@
   const waMsg = (s) => {
     const e = estadoDe(s), p = planById(s.plan_id), n = s.nombre.split(' ')[0];
     const venc = s.fecha_vencimiento ? D.fmt(s.fecha_vencimiento, { day: 'numeric', month: 'long' }) : '';
-    if (e.key === 'pendiente') return `Hola ${n}, recibimos tu registro en Gym Forever 💪. Para activar tu plan puedes pagar en recepción o por Yape/Plin y enviarnos el comprobante por aquí.`;
+    if (e.key === 'pendiente') return `Hola ${n}, recibimos tu registro en Forever 💪. Para activar tu plan puedes pagar en recepción o por Yape/Plin y enviarnos el comprobante por aquí.`;
     if (e.key === 'por_vencer') return `Hola ${n}, te recordamos que tu plan ${p ? p.nombre : ''} vence ${e.dias === 0 ? 'hoy' : 'el ' + venc}. ¿Lo renovamos para que no pierdas tu ritmo? 💪`;
     if (e.key === 'vencido') return `Hola ${n}, tu plan ${p ? p.nombre : ''} venció el ${venc}. Cuando quieras lo renovamos y seguimos entrenando 💪`;
     return `Hola ${n}, ya puedes ver tu rutina y alimentación de la semana en tu cuenta: ${pageUrl('cuenta.html')}`;
@@ -87,7 +87,7 @@
     v.innerHTML = `
       <div class="stats">${cards.map(([k, l, c]) => `<button class="stat-card ${c ? 'stat-card--' + c : ''} ${st.filtro === k ? 'is-on' : ''}" data-f="${k}"><b>${count(k)}</b><span>${l}</span></button>`).join('')}</div>
       <div class="toolbar">
-        <div class="chips">${[['todas', 'Todas las áreas'], ['gym', 'Gym'], ['danza', 'Danza'], ['ambos', 'Gym + Danza']].map(([k, l]) => `<button class="chip ${st.area === k ? 'is-on' : ''}" data-a="${k}">${l}</button>`).join('')}</div>
+        <div class="chips">${[['todas', 'Todas las áreas'], ['gym', 'Forever Gym'], ['danza', 'Forever Dance'], ['ambos', 'Gym + Dance']].map(([k, l]) => `<button class="chip ${st.area === k ? 'is-on' : ''}" data-a="${k}">${l}</button>`).join('')}</div>
         <div class="toolbar__right">
           <input class="input search" id="q" placeholder="Buscar nombre, celular o correo…" value="${esc(st.q)}" />
           <button class="b b--ghost" id="csv">Descargar Excel (CSV)</button>
@@ -255,10 +255,12 @@
       const e = exById(it.ejercicio_id);
       return `<div class="wk-it" data-j="${j}">
         <div class="wk-it__img">${thumb(e)}</div>
-        <select class="input" data-k="ejercicio_id" aria-label="Ejercicio">${exOptions(socio, it.ejercicio_id)}</select>
-        <input class="input" data-k="series" value="${esc(it.series ?? '')}" placeholder="Series" aria-label="Series" />
-        <input class="input" data-k="reps" value="${esc(it.reps ?? '')}" placeholder="Reps" aria-label="Repeticiones" />
-        <input class="input" data-k="descanso" value="${esc(it.descanso ?? '')}" placeholder="Descanso" aria-label="Descanso" />
+        <label class="wk-f wk-f--ex"><span>${j + 1}. Ejercicio</span><select class="input" data-k="ejercicio_id">${exOptions(socio, it.ejercicio_id)}</select></label>
+        <label class="wk-f"><span>Series</span><input class="input" data-k="series" value="${esc(it.series ?? '')}" placeholder="Ej. 4" inputmode="numeric" /></label>
+        <label class="wk-f"><span>Repeticiones</span><input class="input" data-k="reps" value="${esc(it.reps ?? '')}" placeholder="Ej. 10–12" /></label>
+        <label class="wk-f"><span>Tiempo</span><input class="input" data-k="tiempo" value="${esc(it.tiempo ?? '')}" placeholder="Ej. 30 s" /></label>
+        <label class="wk-f"><span>Descanso</span><input class="input" data-k="descanso" value="${esc(it.descanso ?? '')}" placeholder="Ej. 60 s" /></label>
+        <label class="wk-f wk-f--nota"><span>Nota (opcional)</span><input class="input" data-k="nota" value="${esc(it.nota ?? '')}" placeholder="Ej. Baja lento, sube con fuerza" /></label>
         <div class="acts" style="flex-wrap:nowrap"><button type="button" class="b b--ghost b--sm b--icon" data-mv="-1" title="Subir">↑</button><button type="button" class="b b--ghost b--sm b--icon" data-mv="1" title="Bajar">↓</button><button type="button" class="b b--danger b--sm b--icon" data-rm title="Quitar">✕</button></div>
       </div>`;
     }).join('')}</div>`;
@@ -280,7 +282,7 @@
       const pool = data.ejercicios.filter(e => areasDe(wk.socio).includes(e.area));
       if (!pool.length) return toast('Primero sube ejercicios en la pestaña Ejercicios');
       const last = d.items[d.items.length - 1];
-      d.items.push({ ejercicio_id: pool[0].id, series: last?.series || '3', reps: last?.reps || '10', descanso: last?.descanso || '60 s', nota: '' });
+      d.items.push({ ejercicio_id: pool[0].id, series: last?.series || '3', reps: last?.reps || '10', tiempo: '', descanso: last?.descanso || '60 s', nota: '' });
       wk.dirty = true; redraw();
       const sels = $$('.wk-it select', box); sels[sels.length - 1]?.focus();
     };
@@ -309,14 +311,14 @@
           <button type="button" class="x" data-close>✕</button>
         </div>
         <div class="dlg__body">
-          <p class="small muted" style="margin-bottom:14px">Para cada día agrega los ejercicios uno por uno con <b>+ Ejercicio</b>, o carga una rutina guardada y ajústala. Abajo de cada día está su alimentación.</p>
+          <p class="small muted" style="margin-bottom:14px">Para cada día agrega los ejercicios con <b>+ Ejercicio</b> y escribe sus <b>series, repeticiones, tiempo y descanso</b> (deja vacío lo que no uses: por ejemplo, la plancha lleva tiempo y no repeticiones). También puedes cargar una rutina guardada. Abajo de cada día está su alimentación.</p>
           <label class="field"><span>Nota para toda la semana (opcional)</span><textarea class="input" name="nota" rows="2" placeholder="Ej. Esta semana sube cargas en piernas. Duerme 8 horas.">${esc(wk.nota)}</textarea></label>
           ${[1, 2, 3, 4, 5, 6, 7].map(i => {
             const d = wk.days[i];
             const filled = COMIDAS.some(([k]) => d.comidas[k]);
             return `<div class="wk-day" data-i="${i}">
               <div class="wk-day__top">
-                <div class="wk-day__name">${DIAS[i - 1]}<small>${esc(D.fmt(D.add(monday, i - 1)))} · <span class="wk-count">${d.items.length ? `${d.items.length} ejercicio${d.items.length > 1 ? 's' : ''}` : 'Descanso'}</span></small></div>
+                <div class="wk-day__name"><span class="wk-day__n">${i}</span>${DIAS[i - 1]}<small>${esc(D.fmt(D.add(monday, i - 1)))} · <span class="wk-count">${d.items.length ? `${d.items.length} ejercicio${d.items.length > 1 ? 's' : ''}` : 'Descanso'}</span></small></div>
                 <label class="field" style="margin:0"><span>Título del día</span><input class="input" name="t${i}" value="${esc(d.titulo)}" placeholder="Ej. Pierna, Pecho y tríceps…" /></label>
                 <label class="field" style="margin:0"><span>Cargar rutina guardada</span><select class="input" data-load><option value="">Elegir rutina…</option>${rut.map(r => `<option value="${r.id}">${esc(r.nombre)}</option>`).join('')}</select></label>
               </div>
@@ -395,7 +397,7 @@
     const list = data.ejercicios.filter(e => (st.exArea === 'todos' || e.area === st.exArea) && (!q || e.nombre.toLowerCase().includes(q) || (e.grupo || '').toLowerCase().includes(q)));
     v.innerHTML = `
       <div class="toolbar">
-        <div class="chips">${[['todos', 'Todos'], ['gym', 'Gym'], ['danza', 'Danza']].map(([k, l]) => `<button class="chip ${st.exArea === k ? 'is-on' : ''}" data-a="${k}">${l}</button>`).join('')}</div>
+        <div class="chips">${[['todos', 'Todos'], ['gym', 'Forever Gym'], ['danza', 'Forever Dance']].map(([k, l]) => `<button class="chip ${st.exArea === k ? 'is-on' : ''}" data-a="${k}">${l}</button>`).join('')}</div>
         <div class="toolbar__right"><input class="input search" id="q" placeholder="Buscar…" value="${esc(st.exQ)}" /><button class="b" id="newEx">+ Nuevo ejercicio</button></div>
       </div>
       <p class="small muted" style="margin-bottom:14px">Sube aquí la foto o GIF de cada ejercicio con su nombre. Todos los socios pueden ver esta biblioteca.</p>
@@ -427,7 +429,7 @@
           <div class="row">
             <label class="field"><span>Nombre</span><input class="input" name="nombre" value="${esc(e.nombre)}" required /></label>
             <label class="field"><span>Grupo muscular / estilo</span><input class="input" name="grupo" value="${esc(e.grupo || '')}" list="grupos" placeholder="Piernas, Pecho, Salsa…" /></label>
-            <label class="field"><span>Área</span><select class="input" name="area"><option value="gym" ${e.area === 'gym' ? 'selected' : ''}>Gym</option><option value="danza" ${e.area === 'danza' ? 'selected' : ''}>Danza</option></select></label>
+            <label class="field"><span>Área</span><select class="input" name="area"><option value="gym" ${e.area === 'gym' ? 'selected' : ''}>Forever Gym</option><option value="danza" ${e.area === 'danza' ? 'selected' : ''}>Forever Dance</option></select></label>
           </div>
           <datalist id="grupos">${grupos.map(g => `<option value="${esc(g)}">`).join('')}</datalist>
           <label class="field"><span>Cómo se hace</span><textarea class="input" name="descripcion" rows="4">${esc(e.descripcion || '')}</textarea></label>
@@ -490,11 +492,12 @@
     const r = id ? JSON.parse(JSON.stringify(rutById(id))) : { nombre: '', area: 'gym', descripcion: '', items: [] };
     const draw = () => {
       const exOpts = sel => ['gym', 'danza'].map(a => `<optgroup label="${AREAS[a]}">${data.ejercicios.filter(e => e.area === a).map(e => `<option value="${e.id}" ${e.id === sel ? 'selected' : ''}>${esc(e.nombre)}</option>`).join('')}</optgroup>`).join('');
-      $('#items').innerHTML = r.items.length ? `<div class="it-head"><span>Ejercicio</span><span>Series</span><span>Reps / tiempo</span><span>Descanso</span><span>Nota</span><span></span></div>` + r.items.map((it, i) => `
+      $('#items').innerHTML = r.items.length ? `<div class="it-head"><span>Ejercicio</span><span>Series</span><span>Repeticiones</span><span>Tiempo</span><span>Descanso</span><span>Nota</span><span></span></div>` + r.items.map((it, i) => `
         <div class="it-row" data-i="${i}">
           <select class="input" data-k="ejercicio_id">${exOpts(it.ejercicio_id)}</select>
           <input class="input" data-k="series" value="${esc(it.series ?? '')}" placeholder="4" />
           <input class="input" data-k="reps" value="${esc(it.reps ?? '')}" placeholder="10-12" />
+          <input class="input" data-k="tiempo" value="${esc(it.tiempo ?? '')}" placeholder="30 s" />
           <input class="input" data-k="descanso" value="${esc(it.descanso ?? '')}" placeholder="60 s" />
           <input class="input" data-k="nota" value="${esc(it.nota ?? '')}" placeholder="Opcional" />
           <div class="acts" style="flex-wrap:nowrap"><button type="button" class="b b--ghost b--sm b--icon" data-mv="-1" title="Subir">↑</button><button type="button" class="b b--ghost b--sm b--icon" data-mv="1" title="Bajar">↓</button><button type="button" class="b b--danger b--sm b--icon" data-rm title="Quitar">✕</button></div>
@@ -512,7 +515,7 @@
         <div class="dlg__body">
           <div class="row">
             <label class="field"><span>Nombre</span><input class="input" name="nombre" value="${esc(r.nombre)}" required placeholder="Ej. Pierna A" /></label>
-            <label class="field"><span>Área</span><select class="input" name="area"><option value="gym" ${r.area === 'gym' ? 'selected' : ''}>Gym</option><option value="danza" ${r.area === 'danza' ? 'selected' : ''}>Danza</option></select></label>
+            <label class="field"><span>Área</span><select class="input" name="area"><option value="gym" ${r.area === 'gym' ? 'selected' : ''}>Forever Gym</option><option value="danza" ${r.area === 'danza' ? 'selected' : ''}>Forever Dance</option></select></label>
           </div>
           <label class="field"><span>Descripción (opcional)</span><input class="input" name="descripcion" value="${esc(r.descripcion || '')}" /></label>
           <div id="items"></div>

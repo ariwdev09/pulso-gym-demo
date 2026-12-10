@@ -6,7 +6,16 @@
    ========================================================= */
 (() => {
   const cfg = window.GF_CONFIG || {};
-  const useSupabase = !!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
+  // ?demo=1 abre el modo demostración (datos de ejemplo solo en este navegador) aunque haya
+  // base de datos real; se recuerda al cambiar de página. ?demo=0 vuelve a la base de datos real.
+  let forceDemo = false;
+  try {
+    const q = new URLSearchParams(location.search).get('demo');
+    if (q === '1') localStorage.setItem('gf_demo', '1');
+    if (q === '0') localStorage.removeItem('gf_demo');
+    forceDemo = localStorage.getItem('gf_demo') === '1';
+  } catch (e) {}
+  const useSupabase = !forceDemo && !!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
 
   /* ---------- Utilidades ---------- */
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -38,7 +47,7 @@
     if (dias <= (cfg.avisoDias ?? 5)) return { key: 'por_vencer', label: dias === 0 ? 'Vence hoy' : `Vence en ${dias} d`, dias };
     return { key: 'activo', label: 'Activo', dias };
   };
-  const AREAS = { gym: 'Gym', danza: 'Danza', ambos: 'Gym + Danza' };
+  const AREAS = { gym: 'Forever Gym', danza: 'Forever Dance', ambos: 'Gym + Dance' };
 
   /* Entrenamiento de un día de la semana.
      Nuevo formato: { titulo, items:[{ejercicio_id, series, reps, descanso, nota}] }.
@@ -62,7 +71,7 @@
   const seed = () => {
     const t = D.today();
     const ex = (nombre, grupo, area, descripcion) => ({ id: uid(), nombre, grupo, area, descripcion, imagen_url: '', created_at: new Date().toISOString() });
-    // Catálogo real (ejercicios/catalogo.js) + ejemplos de danza
+    // Catálogo real (ejercicios/catalogo.js) + ejemplos de baile
     const ejercicios = [
       ...(window.GF_CATALOGO || []).map(e => ({ ...e, created_at: new Date().toISOString() })),
       ex('Paso básico de salsa', 'Salsa', 'danza', 'Tiempos 1-2-3, 5-6-7. Peso en la parte delantera del pie.'),
@@ -82,8 +91,8 @@
     ];
     const planes = [
       { id: uid(), nombre: 'Gym mensual', area: 'gym', dias: 30, precio: 129 },
-      { id: uid(), nombre: 'Danza mensual', area: 'danza', dias: 30, precio: 139 },
-      { id: uid(), nombre: 'Full (gym + danza) mensual', area: 'ambos', dias: 30, precio: 189 },
+      { id: uid(), nombre: 'Forever Dance mensual', area: 'danza', dias: 30, precio: 139 },
+      { id: uid(), nombre: 'Forever Total mensual', area: 'ambos', dias: 30, precio: 189 },
       { id: uid(), nombre: 'Gym trimestral', area: 'gym', dias: 90, precio: 349 },
     ];
     const prof = (nombre, email, telefono, area, estado, planIdx, inicioOffset) => {
@@ -91,7 +100,7 @@
       if (planIdx != null) { const pl = planes[planIdx]; const ini = D.add(t, inicioOffset); p.plan_id = pl.id; p.fecha_inicio = D.iso(ini); p.fecha_vencimiento = D.iso(D.add(ini, pl.dias - 1)); p.nota_pago = 'Yape'; }
       return p;
     };
-    const admin = { id: uid(), nombre: 'Administrador Gym Forever', email: 'admin@demo', telefono: cfg.whatsappGym, area: 'ambos', rol: 'admin', estado: 'activo', created_at: new Date().toISOString() };
+    const admin = { id: uid(), nombre: 'Administrador Forever', email: 'admin@demo', telefono: cfg.whatsappGym, area: 'ambos', rol: 'admin', estado: 'activo', created_at: new Date().toISOString() };
     const demoSocio = prof('Socio Demo', 'socio@demo', '999111222', 'gym', 'activo', 0, -8);
     const profiles = [admin, demoSocio,
       prof('Camila Rojas', 'camila@demo', '987654321', 'ambos', 'activo', 2, -10),

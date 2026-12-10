@@ -145,8 +145,8 @@ create policy "admin borra fotos" on storage.objects for delete using (bucket_id
 -- ---------- Planes iniciales (editar desde el panel) ----------
 insert into public.planes (nombre, area, dias, precio)
 select * from (values
-  ('Gym mensual','gym',30,129), ('Danza mensual','danza',30,139),
-  ('Full (gym + danza) mensual','ambos',30,189), ('Gym trimestral','gym',90,349)
+  ('Forever Gym mensual','gym',30,129), ('Forever Dance mensual','danza',30,139),
+  ('Forever Total mensual','ambos',30,189), ('Forever Gym trimestral','gym',90,349)
 ) v(nombre, area, dias, precio)
 where not exists (select 1 from public.planes);
 
