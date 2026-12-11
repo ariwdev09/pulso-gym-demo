@@ -62,6 +62,13 @@
   /* ---------- WhatsApp (envío manual: abre WhatsApp con el texto listo) ---------- */
   const waNumber = tel => { let n = String(tel || '').replace(/\D/g, ''); if (n.length === 9) n = '51' + n; return n; };
   const waLink = (tel, text) => `https://wa.me/${waNumber(tel)}${text ? '?text=' + encodeURIComponent(text) : ''}`;
+  // Los socios entran con su celular: por dentro se guarda como un "correo interno"
+  // (51 + 9 dígitos @socios.forevergymoroya.com). Nunca se le envía nada.
+  const PHONE_DOMAIN = 'socios.forevergymoroya.com';
+  const normPhone = t => { let d = String(t || '').replace(/\D/g, ''); if (d.length === 11 && d.startsWith('51')) d = d.slice(2); return d; };
+  const phoneEmail = t => `51${normPhone(t)}@${PHONE_DOMAIN}`;
+  const loginId = v => String(v || '').includes('@') ? String(v).trim().toLowerCase() : phoneEmail(v);
+  const isPhoneEmail = e => String(e || '').toLowerCase().endsWith('@' + PHONE_DOMAIN);
   const pageUrl = file => new URL(file, location.href).href.split('#')[0].split('?')[0];
 
   /* =========================================================
@@ -143,14 +150,16 @@
   const demo = {
     auth: {
       async session() { const p = db.profiles.find(x => x.id === db.sessionId); return p ? { profile: clone(p) } : null; },
-      async signIn(email, password) {
-        const p = db.profiles.find(x => x.email.toLowerCase() === String(email).trim().toLowerCase());
-        if (!p) throw new Error('No existe una cuenta con ese correo (modo demo).');
+      async signIn(id, password) {
+        const email = loginId(id);
+        const p = db.profiles.find(x => x.email.toLowerCase() === email || (!String(id).includes('@') && normPhone(x.telefono) === normPhone(id)));
+        if (!p) throw new Error('No existe una cuenta con ese celular (modo demo).');
         db.sessionId = p.id; save(); return { profile: clone(p) };
       },
       async demoLogin(rol) { const p = db.profiles.find(x => rol === 'admin' ? x.rol === 'admin' : x.email === 'socio@demo'); db.sessionId = p.id; save(); },
-      async signUp({ nombre, telefono, email, password, area }) {
-        if (db.profiles.some(x => x.email.toLowerCase() === email.toLowerCase())) throw new Error('Ya existe una cuenta con ese correo.');
+      async signUp({ nombre, telefono, password, area }) {
+        telefono = normPhone(telefono); const email = phoneEmail(telefono);
+        if (db.profiles.some(x => normPhone(x.telefono) === telefono)) throw new Error('Ya existe una cuenta con ese celular. Ingresa con tu contraseña.');
         const p = { id: uid(), nombre, telefono, email, area, rol: 'socio', estado: 'pendiente', plan_id: null, fecha_inicio: null, fecha_vencimiento: null, nota_pago: '', created_at: new Date().toISOString() };
         db.profiles.push(p); db.sessionId = p.id; save(); return { needsConfirm: false };
       },
@@ -208,14 +217,15 @@
     return {
       auth: {
         async session() { const { data } = await supa.auth.getSession(); const u = data.session?.user; if (!u) return null; return { profile: await profileOf(u.id) }; },
-        async signIn(email, password) {
-          const { data, error } = await supa.auth.signInWithPassword({ email, password });
-          if (error) throw new Error(error.message === 'Invalid login credentials' ? 'Correo o contraseña incorrectos.' : error.message);
+        async signIn(id, password) {
+          const { data, error } = await supa.auth.signInWithPassword({ email: loginId(id), password });
+          if (error) throw new Error(error.message === 'Invalid login credentials' ? 'Celular (o correo) o contraseña incorrectos.' : error.message);
           return { profile: await profileOf(data.user.id) };
         },
-        async signUp({ nombre, telefono, email, password, area }) {
-          const { data, error } = await supa.auth.signUp({ email, password, options: { data: { nombre, telefono, area }, emailRedirectTo: pageUrl('cuenta.html') } });
-          if (error) throw new Error(error.message);
+        async signUp({ nombre, telefono, password, area }) {
+          telefono = normPhone(telefono);
+          const { data, error } = await supa.auth.signUp({ email: phoneEmail(telefono), password, options: { data: { nombre, telefono, area } } });
+          if (error) throw new Error(/already registered|already been registered|exists/i.test(error.message) ? 'Ya existe una cuenta con ese celular. Ingresa con tu contraseña.' : error.message);
           return { needsConfirm: !data.session };
         },
         async signOut() { await supa.auth.signOut(); },
@@ -253,7 +263,7 @@
 
   const engine = sb || demo;
   window.GF = {
-    mode: sb ? 'supabase' : 'demo', cfg, esc, D, DIAS, COMIDAS, AREAS, estadoDe, entrenoDia, waLink, pageUrl,
+    mode: sb ? 'supabase' : 'demo', cfg, esc, D, DIAS, COMIDAS, AREAS, estadoDe, entrenoDia, waLink, pageUrl, isPhoneEmail, normPhone,
     ...engine,
     resetDemo: () => { demo.reset(); location.reload(); },
   };

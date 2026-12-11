@@ -50,11 +50,8 @@
           ${reg ? `
           <form id="fReg" novalidate>
             <label class="field"><span>Nombre completo</span><input class="input" name="nombre" required autocomplete="name" /></label>
-            <div class="row">
-              <label class="field"><span>Celular (WhatsApp)</span><input class="input" name="telefono" required inputmode="tel" autocomplete="tel" placeholder="9XX XXX XXX" /></label>
-              <label class="field"><span>Correo</span><input class="input" name="email" type="email" required autocomplete="email" /></label>
-            </div>
-            <label class="field"><span>Contraseña (mínimo 6)</span><input class="input" name="password" type="password" required minlength="6" autocomplete="new-password" /></label>
+            <label class="field"><span>Celular (WhatsApp)</span><input class="input" name="telefono" required inputmode="tel" autocomplete="tel" placeholder="9XX XXX XXX" /></label>
+            <label class="field"><span>Crea tu contraseña (mínimo 6)</span><input class="input" name="password" type="password" required minlength="6" autocomplete="new-password" /></label>
             <div class="field"><span>Vengo por</span>
               <div class="seg">
                 <label><input type="radio" name="area" value="gym" checked /><span>Gym</span></label>
@@ -65,14 +62,15 @@
             <label class="check"><input type="checkbox" name="ok" required /> Acepto que Forever guarde mis datos para gestionar mi membresía y contactarme por WhatsApp.</label>
             <button class="b" style="width:100%;height:48px">Crear mi cuenta</button>
             <p class="msg ${msg ? 'msg--err' : ''}" id="authMsg">${esc(msg)}</p>
-            <p class="small muted">Después de registrarte, el administrador activará tu cuenta cuando confirme tu pago.</p>
+            <p class="small muted">Para ingresar usarás tu celular y esta contraseña. Después de registrarte, el administrador activará tu cuenta cuando confirme tu pago.</p>
           </form>` : `
           <form id="fLogin" novalidate>
-            <label class="field"><span>Correo</span><input class="input" name="email" type="email" required autocomplete="email" /></label>
+            <label class="field"><span>Celular</span><input class="input" name="usuario" required autocomplete="username" placeholder="9XX XXX XXX" /></label>
             <label class="field"><span>Contraseña</span><input class="input" name="password" type="password" required autocomplete="current-password" /></label>
             <button class="b" style="width:100%;height:48px">Ingresar</button>
             <p class="msg ${msg ? 'msg--err' : ''}" id="authMsg">${esc(msg)}</p>
             <button type="button" class="linkbtn" id="forgot">¿Olvidaste tu contraseña?</button>
+            <p class="small muted">Administradores: pueden ingresar con su correo.</p>
           </form>`}
           ${GF.mode === 'demo' ? `
           <div class="auth__demo">
@@ -95,20 +93,25 @@
 
     $('#fLogin')?.addEventListener('submit', async e => {
       e.preventDefault(); const f = new FormData(e.target);
-      try { const r = await GF.auth.signIn(f.get('email'), f.get('password')); if (r.profile?.rol === 'admin') location.href = 'admin.html'; else boot(); }
+      try { const r = await GF.auth.signIn(String(f.get('usuario') || '').trim(), f.get('password')); if (r.profile?.rol === 'admin') location.href = 'admin.html'; else boot(); }
       catch (err) { fail(err.message); }
     });
     $('#forgot')?.addEventListener('click', async () => {
-      const email = $('#fLogin [name=email]').value.trim();
-      if (!email) return fail('Escribe tu correo arriba y vuelve a pulsar.');
-      try { await GF.auth.resetPassword(email); out.className = 'msg msg--ok'; out.textContent = 'Te enviamos un correo para cambiar tu contraseña.'; }
-      catch (err) { fail(err.message); }
+      const id = $('#fLogin [name=usuario]').value.trim();
+      if (id.includes('@')) {
+        try { await GF.auth.resetPassword(id); out.className = 'msg msg--ok'; out.textContent = 'Te enviamos un correo para cambiar tu contraseña.'; }
+        catch (err) { fail(err.message); }
+        return;
+      }
+      const wa = GF.waLink(GF.cfg.whatsappGym, `Hola, olvidé mi contraseña de Forever. Mi celular es ${id || '...'}.`);
+      out.className = 'msg msg--ok';
+      out.innerHTML = `Escríbele al gym por WhatsApp y te ayudarán a cambiarla. <a href="${wa}" target="_blank" rel="noopener" style="text-decoration:underline">Abrir WhatsApp</a>`;
     });
     $('#fReg')?.addEventListener('submit', async e => {
       e.preventDefault(); const f = new FormData(e.target);
-      const d = Object.fromEntries(f); d.nombre = (d.nombre || '').trim(); d.email = (d.email || '').trim();
-      if (!d.nombre || !d.telefono || !d.email || !d.password) return fail('Completa todos los campos.');
-      if (String(d.telefono).replace(/\D/g, '').length < 9) return fail('Revisa tu número de celular.');
+      const d = Object.fromEntries(f); d.nombre = (d.nombre || '').trim();
+      if (!d.nombre || !d.telefono || !d.password) return fail('Completa todos los campos.');
+      if (GF.normPhone(d.telefono).length !== 9) return fail('Revisa tu número de celular (9 dígitos).');
       if (d.password.length < 6) return fail('La contraseña debe tener al menos 6 caracteres.');
       if (!d.ok) return fail('Debes aceptar el uso de tus datos para continuar.');
       try {
@@ -320,7 +323,7 @@
           <dl class="kv">
             <div><dt>Nombre</dt><dd>${esc(me.nombre)}</dd></div>
             <div><dt>Celular</dt><dd>${esc(me.telefono || '—')}</dd></div>
-            <div><dt>Correo</dt><dd>${esc(me.email || '—')}</dd></div>
+            ${me.email && !GF.isPhoneEmail(me.email) ? `<div><dt>Correo</dt><dd>${esc(me.email)}</dd></div>` : ''}
           </dl>
           <p class="small muted" style="margin-top:14px">¿Algún dato está mal? Pídele al gimnasio que lo corrija.</p>
         </div>

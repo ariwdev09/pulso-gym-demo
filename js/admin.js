@@ -99,7 +99,7 @@
           const p = planById(s.plan_id);
           const canWeek = ['activo', 'por_vencer', 'vencido'].includes(e.key);
           return `<tr>
-            <td><div class="who"><span class="avatar">${esc(UI.initials(s.nombre))}</span><div>${esc(s.nombre)}<small>${esc(s.telefono || '')} · ${esc(s.email || '')}</small></div></div></td>
+            <td><div class="who"><span class="avatar">${esc(UI.initials(s.nombre))}</span><div>${esc(s.nombre)}<small>${esc(s.telefono || '')}${s.email && !GF.isPhoneEmail(s.email) ? ' · ' + esc(s.email) : ''}</small></div></div></td>
             <td>${UI.areaTag(s.area)}</td>
             <td>${esc(p ? p.nombre : '—')}</td>
             <td>${fmtD(s.fecha_vencimiento)}${e.dias != null ? `<br/><small class="muted">${e.dias < 0 ? `hace ${-e.dias} d` : e.dias === 0 ? 'hoy' : `en ${e.dias} d`}</small>` : ''}</td>
@@ -124,7 +124,7 @@
 
   function exportCSV() {
     const rows = [['Nombre', 'Celular', 'Correo', 'Área', 'Plan', 'Inicio', 'Vencimiento', 'Estado', 'Pago', 'Registrado']];
-    data.socios.forEach(s => rows.push([s.nombre, s.telefono, s.email, AREAS[s.area], planById(s.plan_id)?.nombre || '', s.fecha_inicio || '', s.fecha_vencimiento || '', estadoDe(s).label, s.nota_pago || '', (s.created_at || '').slice(0, 10)]));
+    data.socios.forEach(s => rows.push([s.nombre, s.telefono, GF.isPhoneEmail(s.email) ? '' : s.email, AREAS[s.area], planById(s.plan_id)?.nombre || '', s.fecha_inicio || '', s.fecha_vencimiento || '', estadoDe(s).label, s.nota_pago || '', (s.created_at || '').slice(0, 10)]));
     const csv = '﻿' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -181,7 +181,7 @@
             <label class="field"><span>Celular</span><input class="input" name="telefono" value="${esc(s.telefono || '')}" /></label>
           </div>
           <div class="row">
-            <label class="field"><span>Correo</span><input class="input" value="${esc(s.email || '')}" disabled /></label>
+            <label class="field"><span>Correo</span><input class="input" value="${esc(s.email && !GF.isPhoneEmail(s.email) ? s.email : '— (entra con su celular)')}" disabled /></label>
             <label class="field"><span>Área</span><select class="input" name="area">${Object.entries(AREAS).map(([k, l]) => `<option value="${k}" ${s.area === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
           </div>
           <div class="row">
