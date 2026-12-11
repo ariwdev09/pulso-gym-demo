@@ -102,7 +102,7 @@
   };
   burger.addEventListener('click', () => toggleMenu(burger.getAttribute('aria-expanded') !== 'true'));
 
-  /* ---------- Clase gratis: el pedido llega al WhatsApp del gym ---------- */
+  /* ---------- Inscripción: el pedido llega al WhatsApp del gym ---------- */
   const gymWa = (($('.wa') || {}).href || '').replace(/\D/g, '');
   // Los botones "Elegir plan" marcan ese plan en el formulario
   $$('[data-plan]').forEach(b => b.addEventListener('click', () => {
@@ -120,7 +120,7 @@
     const name = $('#f-name').value.trim(), phone = $('#f-phone').value.trim();
     const interest = $$('#form input[name="interest"]:checked').map(c => c.value).join(', ') || 'Aún no sé';
     const extra = $('#f-msg').value.trim();
-    const text = `Hola, quiero reservar mi clase gratis en Forever.\n\nNombre: ${name}\nCelular: ${phone}\nMe interesa: ${interest}` + (extra ? `\nPrefiero: ${extra}` : '');
+    const text = `Hola, quiero inscribirme en Forever.\n\nNombre: ${name}\nCelular: ${phone}\nMe interesa: ${interest}` + (extra ? `\nConsulta: ${extra}` : '');
     window.open(`https://wa.me/${gymWa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     msg.textContent = `¡Listo, ${name.split(' ')[0]}! Se abrió WhatsApp: pulsa "Enviar" para que el gym reciba tu pedido.`;
     f.reset();
