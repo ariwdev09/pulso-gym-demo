@@ -7,6 +7,6 @@
 window.GF_CONFIG = {
   supabaseUrl: 'https://cbyollwafwsycqguzzjv.supabase.co',
   supabaseAnonKey: 'sb_publishable_i2H5VvnxVZOtk4iVdcN9GQ_P80N4B8-', // clave Publishable (es pública, no es secreta)
-  whatsappGym: '51924522339', // número de WhatsApp del gimnasio, con código de país 51
+  whatsappGym: '51994124044', // número de WhatsApp del gimnasio, con código de país 51
   avisoDias: 5,           // cuántos días antes del vencimiento se muestra "por vencer"
 };
