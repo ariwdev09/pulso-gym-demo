@@ -33,9 +33,17 @@
   /* ---------- Datos: horario ---------- */
   // [nombre, hora, nota de hora, tipo, detalle, modalidad]
   const DAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-  const GYM_SLOT = ['Forever Gym · sala de entrenamiento', '08:00', 'hasta 22:00', 'gym', 'Entra cuando quieras y sigue tu plan', 'Acceso libre'];
-  const dance = (t, fin, turno) => ['Forever Dance · ' + turno, t, 'hasta ' + fin, 'dance', 'Clase de baile: salsa, bachata, electrónica y más', 'Clase grupal'];
-  const DANCE = [dance('09:00', '11:00', 'mañana'), dance('17:00', '19:00', 'tarde'), dance('19:00', '21:00', 'noche')];
+  // Profesores: cambia nombre, foto (ruta en img/) y WhatsApp (51 + 9 dígitos).
+  // Si un profe no tiene WhatsApp propio, se usa el del gym.
+  const TEAM = {
+    gym:    { nombre: 'Nombre del entrenador', rol: 'Entrenador · Forever Gym', foto: '', wa: '' },
+    manana: { nombre: 'Nombre de la profe', rol: 'Profe de baile · mañana', foto: '', wa: '' },
+    tarde:  { nombre: 'Nombre de la profe', rol: 'Profe de baile · tarde', foto: '', wa: '' },
+    noche:  { nombre: 'Nombre de la profe', rol: 'Profe de baile · noche', foto: '', wa: '' },
+  };
+  const GYM_SLOT = ['Forever Gym · sala de entrenamiento', '08:00', 'hasta 22:00', 'gym', 'Entra cuando quieras y sigue tu plan', 'gym'];
+  const dance = (t, fin, turno, key) => ['Forever Dance · ' + turno, t, 'hasta ' + fin, 'dance', 'Salsa, bachata, electrónica y más', key];
+  const DANCE = [dance('09:00', '11:00', 'mañana', 'manana'), dance('17:00', '19:00', 'tarde', 'tarde'), dance('19:00', '21:00', 'noche', 'noche')];
   // Gym: lunes a viernes. Baile: lunes a sábado (3 turnos). Sábado sin gym.
   const schedule = Object.fromEntries(DAYS.map((_, i) => [i, i < 5 ? [GYM_SLOT, ...DANCE] : DANCE]));
 
@@ -63,13 +71,20 @@
   const renderSlots = (animate = true) => {
     $$('.day', daysEl).forEach(b => { const on = +b.dataset.day === curDay; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); });
     const rows = schedule[curDay].filter(r => curFilter === 'all' || r[3] === curFilter);
-    slotsEl.innerHTML = rows.length ? rows.map(([name, t, t2, type, info, kind]) => `
+    const gymWaNum = (($('.wa') || {}).href || '').replace(/\D/g, '');
+    slotsEl.innerHTML = rows.length ? rows.map(([name, t, t2, type, info, key]) => {
+      const p = TEAM[key] || {};
+      const wa = `https://wa.me/${p.wa || gymWaNum}?text=${encodeURIComponent(`Hola ${p.nombre && !/^Nombre/.test(p.nombre) ? p.nombre.split(' ')[0] : ''}, quiero información sobre ${name} (${t}).`)}`;
+      return `
       <div class="slot">
         <span class="slot__time">${t}<small>${t2}</small></span>
         <span class="slot__name">${name}<small>${info}</small></span>
-        <span class="slot__tag ${type === 'dance' ? 'slot__tag--dance' : ''}">${type === 'gym' ? 'Gym' : 'Dance'}</span>
-        <span class="slot__spots">${kind}</span>
-      </div>`).join('') : `<p class="slots__empty">${curFilter === 'gym' ? 'Los sábados el gym está cerrado. Ese día solo hay clases de Forever Dance.' : 'No hay clases de este tipo este día.'}</p>`;
+        <div class="slot__coach">
+          <span class="slot__photo">${p.foto ? `<img src="${p.foto}" alt="" loading="lazy" />` : ''}</span>
+          <span class="slot__who"><b>${p.nombre || ''}</b><small>${p.rol || ''}</small></span>
+          <a class="slot__wa" href="${wa}" target="_blank" rel="noopener" data-hover aria-label="Escribir por WhatsApp a ${p.nombre || 'el profe'}"><svg viewBox="0 0 32 32"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm5.8 15.7c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.7 5.8 5.1 2.2.9 3 1 4.1.8.7-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.1-.3-.2-.6-.3Z"/></svg><span>WhatsApp</span></a>
+        </div>
+      </div>`; }).join('') : `<p class="slots__empty">${curFilter === 'gym' ? 'Los sábados el gym está cerrado. Ese día solo hay clases de Forever Dance.' : 'No hay clases de este tipo este día.'}</p>`;
     if (animated && animate) gsap.from($$('.slot', slotsEl), { y: 24, opacity: 0, duration: .6, stagger: .06, ease: 'power3.out' });
   };
   daysEl.addEventListener('click', e => { const b = e.target.closest('.day'); if (!b) return; curDay = +b.dataset.day; renderSlots(); });
@@ -275,7 +290,6 @@
     return $$('.' + cls, root);
   };
   $$('[data-split]').forEach(el => splitWords(el));
-  splitWords($('.manifesto__text'), 'mw');
 
   /* ---------- Animaciones comunes a cualquier vista ---------- */
   const common = (v) => {
@@ -295,8 +309,6 @@
       const mq = $('.marquee__track');
       ScrollTrigger.create({ trigger: '.marquee', start: 'top bottom', end: 'bottom top',
         onUpdate: s => { const vel = gsap.utils.clamp(-6, 6, s.getVelocity() / 300); gsap.to(mq, { skewX: -vel, duration: .4, overwrite: true }); } });
-      gsap.fromTo('.mw', { opacity: .14 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: '.manifesto__text', start: 'top 75%', end: 'bottom 45%', scrub: true } });
-      gsap.from('.manifesto__sign', { opacity: 0, y: 30, duration: 1, scrollTrigger: { trigger: '.manifesto__sign', start: 'top 92%' } });
       gsap.timeline({ scrollTrigger: { trigger: '#reveal', start: 'top top', end: 'bottom bottom', scrub: 1 } })
         .fromTo('.reveal__frame', { clipPath: 'inset(28% 32% 28% 32% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none' }, 0)
         .fromTo('.reveal__frame .ph', { scale: 1.35 }, { scale: 1, ease: 'none' }, 0)
@@ -304,7 +316,8 @@
         .fromTo('.reveal__l--2', { x: '30vw' }, { x: 0, ease: 'none' }, 0)
         .fromTo('.reveal__l--3', { x: '-20vw' }, { x: 0, ease: 'none' }, 0)
         .fromTo('.reveal__veil', { background: 'rgba(8,7,5,.35)' }, { background: 'rgba(8,7,5,.6)', ease: 'none' }, .5);
-      gsap.from('.guide__item', { y: 70, opacity: 0, duration: 1.1, stagger: .1, ease: 'expo.out', scrollTrigger: { trigger: '.guide__grid', start: 'top 85%' } });
+      gsap.fromTo('.gallery__row--a', { x: '0vw' }, { x: '-18vw', ease: 'none', scrollTrigger: { trigger: '.gallery', start: 'top bottom', end: 'bottom top', scrub: true } });
+      gsap.fromTo('.gallery__row--b', { x: '-24vw' }, { x: '0vw', ease: 'none', scrollTrigger: { trigger: '.gallery', start: 'top bottom', end: 'bottom top', scrub: true } });
     },
     servicios(v) {
       $$('.world', v).forEach((w, i) => {
@@ -322,6 +335,7 @@
             onUpdate: s => gsap.set('#discProgress', { scaleX: s.progress }) }
         });
       });
+      $$('.process__item', v).forEach(it => gsap.from(it, { opacity: 0, y: 40, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: it, start: 'top 92%' } }));
       return () => mm.revert();
     },
     nosotros(v) {
@@ -332,9 +346,6 @@
       $$('.bento__cell', v).forEach(c => c.classList.remove('is-in'));
       ScrollTrigger.batch($$('.bento__cell', v), { start: 'top 90%',
         onEnter: els => { gsap.from(els, { y: 60, opacity: 0, scale: .96, duration: 1, stagger: .08, ease: 'expo.out' }); els.forEach(e => e.classList.add('is-in')); } });
-      $$('.process__item', v).forEach(it => gsap.from(it, { opacity: 0, y: 40, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: it, start: 'top 92%' } }));
-      gsap.fromTo('.gallery__row--a', { x: '0vw' }, { x: '-18vw', ease: 'none', scrollTrigger: { trigger: '.gallery', start: 'top bottom', end: 'bottom top', scrub: true } });
-      gsap.fromTo('.gallery__row--b', { x: '-24vw' }, { x: '0vw', ease: 'none', scrollTrigger: { trigger: '.gallery', start: 'top bottom', end: 'bottom top', scrub: true } });
       gsap.from('.tst__ctrl', { opacity: 0, y: 30, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.tst', start: 'top 85%' } });
       autoplay();
     },
@@ -342,13 +353,10 @@
       gsap.from('.day', { y: 30, opacity: 0, duration: .8, stagger: .05, delay: .2, ease: 'expo.out' });
       gsap.from('.slot', { y: 30, opacity: 0, duration: .8, stagger: .06, delay: .35, ease: 'expo.out' });
       gsap.from('.filter', { opacity: 0, x: 30, duration: 1, delay: .3, ease: 'expo.out' });
-      gsap.from('.coach', { y: 100, opacity: 0, duration: 1.2, stagger: .12, ease: 'expo.out', scrollTrigger: { trigger: '.coaches__grid', start: 'top 88%' } });
-      $$('.coach', v).forEach((c, i) => gsap.fromTo(c, { y: 0 }, { y: i % 2 ? -60 : 20, ease: 'none', scrollTrigger: { trigger: '.coaches__grid', start: 'top bottom', end: 'bottom top', scrub: true } }));
     },
     planes(v) {
       gsap.from('.plan', { y: 80, opacity: 0, rotateX: -15, duration: 1.2, stagger: .12, delay: .3, ease: 'expo.out' });
-      gsap.from('.cta__row > *', { yPercent: 110, duration: 1.3, stagger: .1, ease: 'expo.out', scrollTrigger: { trigger: '.cta', start: 'top 75%' } });
-      gsap.from('.cta__circle', { scale: 0, rotate: -90, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.cta', start: 'top 60%' } });
+
       gsap.from('.contact__list li', { opacity: 0, x: -30, duration: .9, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '.contact', start: 'top 80%' } });
       gsap.from('.form', { opacity: 0, y: 60, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.contact', start: 'top 80%' } });
     },

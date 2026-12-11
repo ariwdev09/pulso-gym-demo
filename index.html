@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=17" />
 </head>
 <body>
 
@@ -132,18 +132,6 @@
       </div>
     </section>
 
-    <!-- ============ MANIFESTO ============ -->
-    <section class="manifesto">
-      <p class="eyebrow">(01) — Forever</p>
-      <p class="manifesto__text" data-words>
-        No somos un gimnasio más. Somos el lugar donde la disciplina del hierro se encuentra con la libertad del movimiento. Aquí vienes a ponerte fuerte, a perder el miedo al espejo y a descubrir que tu cuerpo también sabe bailar.
-      </p>
-      <div class="manifesto__sign">
-        <div class="ph ph--round" data-label="Foto"></div>
-        <div><strong>Nombre del fundador/a</strong><span>Fundador/a de Forever Gym &amp; Forever Dance</span></div>
-      </div>
-    </section>
-
     <!-- ============ MEDIA REVEAL ============ -->
     <section class="reveal" id="reveal">
       <div class="reveal__sticky">
@@ -159,19 +147,25 @@
       </div>
     </section>
 
-    <!-- ============ GUÍA: por dónde empezar ============ -->
-    <section class="guide">
-      <div class="section-head section-head--center">
-        <p class="eyebrow">¿Por dónde empiezas?</p>
-        <h2 class="h2" data-split>Todo Forever, <em>en cuatro pasos.</em></h2>
+    <!-- ============ GALERÍA: fotos y videos ============ -->
+    <section class="gallery" aria-label="Fotos y videos">
+      <div class="section-head section-head--row gallery__head">
+        <div>
+          <p class="eyebrow">Así se vive Forever</p>
+          <h2 class="h2" data-split>Fotos y <em>videos.</em></h2>
+        </div>
+        <p class="section-head__aside">Entrenamientos, clases de baile y el día a día en Forever Gym y Forever Dance.</p>
       </div>
-      <div class="guide__grid">
-        <a href="#servicios" class="guide__item" data-hover><span class="guide__n">01</span><h3>Conoce los servicios</h3><p>Forever Gym y Forever Dance: qué incluye cada uno.</p><i>→</i></a>
-        <a href="#horario" class="guide__item" data-hover><span class="guide__n">02</span><h3>Mira el horario</h3><p>Gym de lunes a viernes y baile en tres turnos.</p><i>→</i></a>
-        <a href="#planes" class="guide__item" data-hover><span class="guide__n">03</span><h3>Elige tu plan</h3><p>Y reserva tu primera clase gratis por WhatsApp.</p><i>→</i></a>
-        <a href="cuenta.html" class="guide__item guide__item--gold" data-hover><span class="guide__n">04</span><h3>Entra a tu cuenta</h3><p>Tu semana de ejercicios y alimentación, siempre a mano.</p><i>→</i></a>
+      <div class="gallery__row gallery__row--a">
+        <div class="ph" data-label="VIDEO · clase de baile"></div><div class="ph" data-label="FOTO · sala de pesas"></div><div class="ph" data-label="VIDEO · entrenamiento"></div><div class="ph" data-label="FOTO · grupo de baile"></div><div class="ph" data-label="FOTO · máquinas"></div>
       </div>
+      <div class="gallery__row gallery__row--b">
+        <div class="ph" data-label="FOTO · alumnos"></div><div class="ph" data-label="VIDEO · salsa / bachata"></div><div class="ph" data-label="FOTO · profe de baile"></div><div class="ph" data-label="VIDEO · rutina del día"></div><div class="ph" data-label="FOTO · el local"></div>
+      </div>
+      <p class="gallery__tag">@forevergym · @foreverdance</p>
     </section>
+
+    
 
     </div>
 
@@ -220,6 +214,37 @@
           <!-- cards generadas desde main.js -->
         </div>
       </div>
+    </section>
+
+    <!-- ============ PROCESO ============ -->
+    <section class="process">
+      <p class="eyebrow">Tu primer mes</p>
+      <ol class="process__list">
+        <li class="process__item" data-hover data-cursor="Paso">
+          <span class="process__n">01</span>
+          <h3>Visítanos</h3>
+          <p>Conoce el espacio y elige: Forever Gym, Forever Dance o los dos.</p>
+          <div class="process__img ph" data-label="Recepción"></div>
+        </li>
+        <li class="process__item" data-hover data-cursor="Paso">
+          <span class="process__n">02</span>
+          <h3>Asesoría</h3>
+          <p>El primer día te damos consejos y vemos juntos tu objetivo.</p>
+          <div class="process__img ph" data-label="Asesoría"></div>
+        </li>
+        <li class="process__item" data-hover data-cursor="Paso">
+          <span class="process__n">03</span>
+          <h3>Tu plan semanal</h3>
+          <p>Tu entrenador te deja la rutina de cada semana en tu cuenta de la web.</p>
+          <div class="process__img ph" data-label="Rutina"></div>
+        </li>
+        <li class="process__item" data-hover data-cursor="Paso">
+          <span class="process__n">04</span>
+          <h3>A tu ritmo</h3>
+          <p>Entrenas a tu hora, semana a semana, y ves tu avance.</p>
+          <div class="process__img ph" data-label="Antes / después"></div>
+        </li>
+      </ol>
     </section>
     </div>
 
@@ -270,36 +295,7 @@
       <p class="footnote">* Cifras de ejemplo. Reemplazar con datos reales del gimnasio.</p>
     </section>
 
-    <!-- ============ PROCESO ============ -->
-    <section class="process">
-      <p class="eyebrow">Tu primer mes</p>
-      <ol class="process__list">
-        <li class="process__item" data-hover data-cursor="Paso">
-          <span class="process__n">01</span>
-          <h3>Visítanos</h3>
-          <p>Conoce el espacio y elige: Forever Gym, Forever Dance o los dos.</p>
-          <div class="process__img ph" data-label="Recepción"></div>
-        </li>
-        <li class="process__item" data-hover data-cursor="Paso">
-          <span class="process__n">02</span>
-          <h3>Asesoría</h3>
-          <p>El primer día te damos consejos y vemos juntos tu objetivo.</p>
-          <div class="process__img ph" data-label="Asesoría"></div>
-        </li>
-        <li class="process__item" data-hover data-cursor="Paso">
-          <span class="process__n">03</span>
-          <h3>Tu plan semanal</h3>
-          <p>Tu entrenador te deja la rutina de cada semana en tu cuenta de la web.</p>
-          <div class="process__img ph" data-label="Rutina"></div>
-        </li>
-        <li class="process__item" data-hover data-cursor="Paso">
-          <span class="process__n">04</span>
-          <h3>A tu ritmo</h3>
-          <p>Entrenas a tu hora, semana a semana, y ves tu avance.</p>
-          <div class="process__img ph" data-label="Antes / después"></div>
-        </li>
-      </ol>
-    </section>
+    
 
     <section class="testimonials">
       <p class="eyebrow">Lo que dicen</p>
@@ -328,16 +324,7 @@
       <p class="footnote">Testimonios de ejemplo — reemplazar con testimonios reales.</p>
     </section>
 
-    <!-- ============ GALERÍA ============ -->
-    <section class="gallery" aria-label="Galería">
-      <div class="gallery__row gallery__row--a">
-        <div class="ph" data-label="FOTO o VIDEO 1"></div><div class="ph" data-label="FOTO o VIDEO 2"></div><div class="ph" data-label="FOTO o VIDEO 3"></div><div class="ph" data-label="FOTO o VIDEO 4"></div><div class="ph" data-label="FOTO o VIDEO 5"></div>
-      </div>
-      <div class="gallery__row gallery__row--b">
-        <div class="ph" data-label="FOTO o VIDEO 6"></div><div class="ph" data-label="FOTO o VIDEO 7"></div><div class="ph" data-label="FOTO o VIDEO 8"></div><div class="ph" data-label="FOTO o VIDEO 9"></div><div class="ph" data-label="FOTO o VIDEO 10"></div>
-      </div>
-      <p class="gallery__tag">@forevergym · @foreverdance</p>
-    </section>
+    
     </div>
 
     <div class="view" data-view="horario" data-title="Horario">
@@ -356,35 +343,10 @@
       </div>
       <div class="days" role="tablist" aria-label="Día" id="days"></div>
       <div class="slots" id="slots"></div>
-      <p class="footnote">Forever Gym: lunes a viernes de 8:00 a 22:00. Forever Dance: lunes a sábado, de 9:00 a 11:00, de 17:00 a 19:00 y de 19:00 a 21:00.</p>
+      <p class="footnote">Forever Gym: lunes a viernes de 8:00 a 22:00. Forever Dance: lunes a sábado, de 9:00 a 11:00, de 17:00 a 19:00 y de 19:00 a 21:00. Escribe directo al profe de tu horario por WhatsApp.</p>
     </section>
 
-    <!-- ============ EQUIPO ============ -->
-    <section class="coaches">
-      <div class="section-head">
-        <p class="eyebrow">El equipo</p>
-        <h2 class="h2" data-split>Quienes <em>te empujan</em><br/>a seguir.</h2>
-      </div>
-      <div class="coaches__grid">
-        <article class="coach" data-hover data-cursor="Hola">
-          <div class="coach__img"><div class="ph" data-label="FOTO entrenador · 800×1000"></div></div>
-          <div class="coach__meta"><h3>Nombre del entrenador</h3><span>Entrenador · Forever Gym</span><p>Crea tu plan y te deja los ejercicios de cada semana en la web. El primer día te da consejos para empezar bien.</p></div>
-        </article>
-        <article class="coach" data-hover data-cursor="Hola">
-          <div class="coach__img"><div class="ph" data-label="FOTO profe de baile 1 · 800×1000"></div></div>
-          <div class="coach__meta"><h3>Nombre de la profe</h3><span>Forever Dance · turno mañana</span><p>Salsa, bachata, electrónica y más. Te impulsa a crecer clase a clase.</p></div>
-        </article>
-        <article class="coach" data-hover data-cursor="Hola">
-          <div class="coach__img"><div class="ph" data-label="FOTO profe de baile 2 · 800×1000"></div></div>
-          <div class="coach__meta"><h3>Nombre de la profe</h3><span>Forever Dance · turno tarde</span><p>Mucha energía y ritmos distintos cada día para que nunca te aburras.</p></div>
-        </article>
-        <article class="coach" data-hover data-cursor="Hola">
-          <div class="coach__img"><div class="ph" data-label="FOTO profe de baile 3 · 800×1000"></div></div>
-          <div class="coach__meta"><h3>Nombre de la profe</h3><span>Forever Dance · turno noche</span><p>Ideal después del trabajo: bailas, sueltas el estrés y te vas con otra energía.</p></div>
-        </article>
-      </div>
-      <p class="footnote">Asigna a cada profe su turno real (mañana 9–11, tarde 17–19, noche 19–21).</p>
-    </section>
+    
     </div>
 
     <div class="view" data-view="planes" data-title="Planes">
@@ -424,15 +386,7 @@
       <p class="footnote footnote--center">Precios referenciales. Ajustar según la tarifa real del gimnasio.</p>
     </section>
 
-    <!-- ============ CTA ============ -->
-    <section class="cta">
-      <h2 class="cta__title">
-        <span class="cta__row"><span>Tu primera</span></span>
-        <span class="cta__row cta__row--serif"><em>clase</em></span>
-        <span class="cta__row"><span>es gratis</span></span>
-      </h2>
-      <a href="#clase-gratis" class="cta__circle magnetic" data-hover><span>Reservar</span></a>
-    </section>
+    
 
     <!-- ============ CLASE GRATIS + CONTACTO ============ -->
     <section class="contact" id="clase-gratis">
@@ -521,6 +475,10 @@
       </nav>
       <a href="#inicio" class="footer__up" data-hover>Ir al inicio ↑</a>
     </div>
+    <blockquote class="footer__quote">
+      <div class="ph ph--round" data-label=""></div>
+      <p>“Aquí te pones fuerte y descubres que tu cuerpo también sabe bailar.”<span>— Nombre del fundador/a · Forever Gym &amp; Forever Dance</span></p>
+    </blockquote>
     <div class="footer__word" aria-hidden="true">
       <span>F</span><span>O</span><span>R</span><span>E</span><span>V</span><span>E</span><span>R</span>
     </div>
@@ -537,6 +495,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="main.js?v=15"></script>
+  <script src="main.js?v=17"></script>
 </body>
 </html>
