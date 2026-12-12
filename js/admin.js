@@ -91,6 +91,7 @@
         <div class="toolbar__right">
           <input class="input search" id="q" placeholder="Buscar nombre, celular o correo…" value="${esc(st.q)}" />
           <button class="b b--ghost" id="csv">Descargar Excel (CSV)</button>
+          <button class="b" id="nuevoSocio">+ Nuevo socio</button>
         </div>
       </div>
       ${list.length ? `<div class="table-wrap"><table class="t">
@@ -117,6 +118,7 @@
     $$('[data-a]', v).forEach(b => b.onclick = () => { st.area = b.dataset.a; viewSocios(); });
     const q$ = $('#q', v); q$.oninput = () => { st.q = q$.value; const pos = q$.selectionStart; viewSocios(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
     $('#csv', v).onclick = exportCSV;
+    $('#nuevoSocio', v).onclick = openNuevoSocio;
     $$('[data-plan]', v).forEach(b => b.onclick = () => openPlanDlg(b.dataset.plan));
     $$('[data-week]', v).forEach(b => b.onclick = () => openWeek(b.dataset.week));
     $$('[data-edit]', v).forEach(b => b.onclick = () => openEditSocio(b.dataset.edit));
@@ -166,6 +168,64 @@
       } catch (err) { alert(err.message); }
     };
     dlgPlan.showModal();
+  }
+
+  /* ---------- Nuevo socio (lo registra el entrenador) ---------- */
+  const dlgNuevo = UI.dialog('dlgNuevo');
+  function openNuevoSocio() {
+    const clave = String(Math.floor(100000 + Math.random() * 900000));
+    dlgNuevo.innerHTML = `
+      <form method="dialog" id="fNuevo">
+        <div class="dlg__head"><h3>Nuevo socio</h3><button type="button" class="x" data-close>✕</button></div>
+        <div class="dlg__body">
+          <div class="row">
+            <label class="field"><span>Nombre completo</span><input class="input" name="nombre" required /></label>
+            <label class="field"><span>Celular (WhatsApp)</span><input class="input" name="telefono" required inputmode="tel" placeholder="9XX XXX XXX" /></label>
+          </div>
+          <div class="row">
+            <label class="field"><span>Área</span><select class="input" name="area">${Object.entries(AREAS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+            <label class="field"><span>Contraseña inicial (mínimo 6)</span><input class="input" name="password" required minlength="6" value="${clave}" /></label>
+          </div>
+          <label class="field"><span>Plan</span><select class="input" name="plan"><option value="">Sin plan todavía (queda pendiente)</option>${data.planes.map(p => `<option value="${p.id}">${esc(p.nombre)} — ${p.dias} días — S/ ${esc(p.precio)}</option>`).join('')}</select></label>
+          <div class="row" id="nvFechas" hidden>
+            <label class="field"><span>Fecha de inicio</span><input class="input" type="date" name="inicio" value="${D.iso(D.today())}" /></label>
+            <label class="field"><span>Vence el</span><input class="input" type="date" name="fin" /></label>
+          </div>
+          <label class="field" id="nvPago" hidden><span>Pago (opcional)</span><input class="input" name="pago" placeholder="Ej. Yape S/ 129 – op. 123456" /></label>
+          <p class="small muted">El socio entrará con su celular y esta contraseña. Al guardar podrás enviárselos por WhatsApp.</p>
+          <p class="msg" id="nvMsg"></p>
+        </div>
+        <div class="dlg__foot"><button type="button" class="b b--ghost" data-close>Cancelar</button><button class="b" id="nvOk">Crear socio</button></div>
+      </form>`;
+    const f = $('#fNuevo'), msg = $('#nvMsg');
+    const calc = () => { const p = planById(f.plan.value); $('#nvFechas').hidden = $('#nvPago').hidden = !p; if (p && f.inicio.value) f.fin.value = D.iso(D.add(D.parse(f.inicio.value), p.dias - 1)); };
+    f.plan.onchange = calc; f.inicio.onchange = calc;
+    f.onsubmit = async ev => {
+      ev.preventDefault();
+      const nombre = f.nombre.value.trim(), tel = GF.normPhone(f.telefono.value), pw = f.password.value.trim();
+      const fail = m => { msg.className = 'msg msg--err'; msg.textContent = m; };
+      if (!nombre) return fail('Escribe el nombre.');
+      if (tel.length !== 9) return fail('Revisa el celular (9 dígitos).');
+      if (pw.length < 6) return fail('La contraseña debe tener al menos 6 caracteres.');
+      $('#nvOk').disabled = true; msg.className = 'msg'; msg.textContent = 'Creando…';
+      try {
+        const id = await GF.socios.create({ nombre, telefono: tel, password: pw, area: f.area.value });
+        const p = planById(f.plan.value);
+        if (p) await GF.socios.update(id, { estado: 'activo', plan_id: p.id, fecha_inicio: f.inicio.value, fecha_vencimiento: f.fin.value, nota_pago: f.pago.value || '' });
+        await reload(); render();
+        const texto = `Hola ${nombre.split(' ')[0]}, ya tienes tu cuenta en Forever 💪\n\nIngresa aquí: ${pageUrl('cuenta.html')}\nCelular: ${tel}\nContraseña: ${pw}\n\nAhí verás tu rutina y alimentación de cada semana.`;
+        dlgNuevo.innerHTML = `
+          <div class="dlg__head"><h3>Socio creado</h3><button type="button" class="x" data-close>✕</button></div>
+          <div class="dlg__body">
+            <p><strong>${esc(nombre)}</strong> ya tiene su cuenta${p ? ` y está activo hasta el ${fmtD(f.fin.value)}` : ' (pendiente de activar)'}.</p>
+            <p class="small muted" style="margin:10px 0 16px">Celular: <b>${esc(tel)}</b> · Contraseña: <b>${esc(pw)}</b></p>
+            <a class="b b--wa" target="_blank" rel="noopener" href="${waLink(tel, texto)}">${UI.waIcon} Enviarle sus datos por WhatsApp</a>
+          </div>
+          <div class="dlg__foot"><button type="button" class="b" data-close>Listo</button></div>`;
+        $$('[data-close]', dlgNuevo).forEach(b => b.onclick = () => dlgNuevo.close());
+      } catch (err) { $('#nvOk').disabled = false; fail(err.message); }
+    };
+    dlgNuevo.showModal();
   }
 
   /* ---------- Editar datos del socio ---------- */

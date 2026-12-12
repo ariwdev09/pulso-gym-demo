@@ -190,6 +190,12 @@
     },
     socios: {
       async list() { requireAdmin(); return clone(db.profiles.filter(p => p.rol === 'socio')).sort((a, b) => b.created_at.localeCompare(a.created_at)); },
+      async create({ nombre, telefono, password, area }) {
+        requireAdmin(); telefono = normPhone(telefono);
+        if (db.profiles.some(x => normPhone(x.telefono) === telefono)) throw new Error('Ya existe una cuenta con ese celular.');
+        const p = { id: uid(), nombre, telefono, email: phoneEmail(telefono), area, rol: 'socio', estado: 'pendiente', plan_id: null, fecha_inicio: null, fecha_vencimiento: null, nota_pago: '', created_at: new Date().toISOString() };
+        db.profiles.push(p); save(); return p.id;
+      },
       async update(id, patch) { requireAdmin(); const p = db.profiles.find(x => x.id === id); Object.assign(p, patch); save(); return clone(p); },
       async remove(id) { requireAdmin(); del(db.profiles, id); db.semanas = db.semanas.filter(s => s.socio_id !== id); save(); },
     },
@@ -250,6 +256,15 @@
         async deletePlan(id) { ok(await supa.from('planes').delete().eq('id', id)); },
       },
       socios: {
+        // Crea la cuenta con un cliente aparte (sin guardar sesión) para que el administrador no pierda la suya.
+        async create({ nombre, telefono, password, area }) {
+          telefono = normPhone(telefono);
+          const tmp = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'gf-alta-socio' } });
+          const { data, error } = await tmp.auth.signUp({ email: phoneEmail(telefono), password, options: { data: { nombre, telefono, area } } });
+          if (error) throw new Error(/already registered|already been registered|exists/i.test(error.message) ? 'Ya existe una cuenta con ese celular.' : error.message);
+          if (!data.user || (data.user.identities && data.user.identities.length === 0)) throw new Error('Ya existe una cuenta con ese celular.');
+          return data.user.id;
+        },
         async list() { return ok(await supa.from('profiles').select('*').eq('rol', 'socio').order('created_at', { ascending: false })); },
         async update(id, patch) { return ok(await supa.from('profiles').update(patch).eq('id', id).select().single()); },
         async remove(id) { ok(await supa.from('profiles').delete().eq('id', id)); },
