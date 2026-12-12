@@ -69,6 +69,18 @@
   const phoneEmail = t => `51${normPhone(t)}@${PHONE_DOMAIN}`;
   const loginId = v => String(v || '').includes('@') ? String(v).trim().toLowerCase() : phoneEmail(v);
   const isPhoneEmail = e => String(e || '').toLowerCase().endsWith('@' + PHONE_DOMAIN);
+  // Reduce una foto para la web: máximo 1600 px de ancho, formato WebP (~150–300 KB)
+  const shrinkImage = (file, max = 1600, q = .82) => new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / img.width), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob(b => b ? res(b) : rej(new Error('No se pudo procesar la imagen.')), 'image/webp', q);
+    };
+    img.onerror = () => rej(new Error('Ese archivo no es una imagen válida.'));
+    img.src = url;
+  });
   const pageUrl = file => new URL(file, location.href).href.split('#')[0].split('?')[0];
 
   /* =========================================================
@@ -208,6 +220,15 @@
         save();
       },
     },
+    web: {
+      async list() { return clone(db.web_media || []); },
+      async set(slot, tipo, url) { requireAdmin(); db.web_media = (db.web_media || []).filter(x => x.slot !== slot); db.web_media.push({ slot, tipo, url, updated_at: new Date().toISOString() }); save(); },
+      async remove(slot) { requireAdmin(); db.web_media = (db.web_media || []).filter(x => x.slot !== slot); save(); },
+      async upload(file) {
+        requireAdmin(); const b = await shrinkImage(file, 900, .7);
+        return await new Promise(r => { const rd = new FileReader(); rd.onload = () => r(rd.result); rd.readAsDataURL(b); });
+      },
+    },
     reset() { localStorage.removeItem(KEY); },
   };
 
@@ -268,6 +289,26 @@
         async list() { return ok(await supa.from('profiles').select('*').eq('rol', 'socio').order('created_at', { ascending: false })); },
         async update(id, patch) { return ok(await supa.from('profiles').update(patch).eq('id', id).select().single()); },
         async remove(id) { ok(await supa.from('profiles').delete().eq('id', id)); },
+      },
+      web: {
+        async list() { return ok(await supa.from('web_media').select('*')); },
+        async set(slot, tipo, url) {
+          const old = ok(await supa.from('web_media').select('url,tipo').eq('slot', slot).maybeSingle());
+          ok(await supa.from('web_media').upsert({ slot, tipo, url, updated_at: new Date().toISOString() }, { onConflict: 'slot' }));
+          if (old && old.tipo === 'foto' && old.url !== url) await this._delFile(old.url);
+        },
+        async remove(slot) {
+          const old = ok(await supa.from('web_media').select('url,tipo').eq('slot', slot).maybeSingle());
+          ok(await supa.from('web_media').delete().eq('slot', slot));
+          if (old && old.tipo === 'foto') await this._delFile(old.url);
+        },
+        async upload(file, slot) {
+          const blob = await shrinkImage(file);
+          const path = `${slot || 'foto'}-${Date.now()}.webp`;
+          ok(await supa.storage.from('web').upload(path, blob, { contentType: 'image/webp', cacheControl: '31536000', upsert: false }));
+          return supa.storage.from('web').getPublicUrl(path).data.publicUrl;
+        },
+        async _delFile(url) { const m = String(url || '').split('/storage/v1/object/public/web/')[1]; if (m) await supa.storage.from('web').remove([decodeURIComponent(m)]).catch(() => {}); },
       },
       semanas: {
         async get(socioId, inicio) { return ok(await supa.from('semanas').select('*').eq('socio_id', socioId).eq('semana_inicio', inicio).maybeSingle()); },

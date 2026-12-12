@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=21" />
+  <link rel="stylesheet" href="styles.css?v=22" />
 </head>
 <body>
 
@@ -136,7 +136,7 @@
     <section class="reveal" id="reveal">
       <div class="reveal__sticky">
         <div class="reveal__frame">
-          <div class="ph ph--reveal" data-label="VIDEO o FOTO grupal (gym + baile) · pantalla completa · 1920×1080"></div>
+          <div class="ph ph--reveal" data-slot="inicio-video" data-label="VIDEO o FOTO grupal (gym + baile) · pantalla completa · 1920×1080"></div>
           <div class="reveal__veil"></div>
         </div>
         <h2 class="reveal__title">
@@ -157,10 +157,10 @@
         <p class="section-head__aside">Entrenamientos, clases de baile y el día a día en Forever Gym y Forever Dance.</p>
       </div>
       <div class="gallery__row gallery__row--a">
-        <div class="ph" data-label="VIDEO · clase de baile"></div><div class="ph" data-label="FOTO · sala de pesas"></div><div class="ph" data-label="VIDEO · entrenamiento"></div><div class="ph" data-label="FOTO · grupo de baile"></div><div class="ph" data-label="FOTO · máquinas"></div>
+        <div class="ph" data-slot="galeria-01" data-label="VIDEO · clase de baile"></div><div class="ph" data-slot="galeria-02" data-label="FOTO · sala de pesas"></div><div class="ph" data-slot="galeria-03" data-label="VIDEO · entrenamiento"></div><div class="ph" data-slot="galeria-04" data-label="FOTO · grupo de baile"></div><div class="ph" data-slot="galeria-05" data-label="FOTO · máquinas"></div>
       </div>
       <div class="gallery__row gallery__row--b">
-        <div class="ph" data-label="FOTO · alumnos"></div><div class="ph" data-label="VIDEO · salsa / bachata"></div><div class="ph" data-label="FOTO · profe de baile"></div><div class="ph" data-label="VIDEO · rutina del día"></div><div class="ph" data-label="FOTO · el local"></div>
+        <div class="ph" data-slot="galeria-06" data-label="FOTO · alumnos"></div><div class="ph" data-slot="galeria-07" data-label="VIDEO · salsa / bachata"></div><div class="ph" data-slot="galeria-08" data-label="FOTO · profe de baile"></div><div class="ph" data-slot="galeria-09" data-label="VIDEO · rutina del día"></div><div class="ph" data-slot="galeria-10" data-label="FOTO · el local"></div>
       </div>
       <p class="gallery__tag">@forevergym · @foreverdance</p>
     </section>
@@ -265,7 +265,7 @@
           <p>Horas de gym cada día, de lunes a viernes de 8:00 a 22:00.</p>
         </div>
         <div class="bento__cell bento__cell--img">
-          <div class="ph" data-label="FOTO o VIDEO · sala de entrenamiento · 1200×800"></div>
+          <div class="ph" data-slot="nosotros-sala" data-label="FOTO o VIDEO · sala de entrenamiento · 1200×800"></div>
           <div class="bento__caption"><span>01</span> Tu plan, a tu ritmo.</div>
         </div>
         <div class="bento__cell bento__cell--stat bento__cell--blue">
@@ -361,7 +361,7 @@
           <img class="plan__logo" src="img/logo-sm.webp" alt="" width="240" height="111" loading="lazy" />
           <h3>Forever Gym</h3>
           <p class="plan__desc">Acceso a la sala de entrenamiento con tu plan semanal.</p>
-          <p class="plan__price"><small>S/</small>129<span>/mes</span></p>
+          <p class="plan__price" data-price-area="gym"><small>S/</small><b>129</b><span>/mes</span></p>
           <ul><li>Lun–Vie de 8:00 a 22:00</li><li>Rutina semanal en la web</li><li>Asesoría el primer día</li></ul>
           <a href="#inscripcion" class="btn btn--ghost btn--block" data-hover data-plan="Forever Gym"><span>Elegir plan</span></a>
         </article>
@@ -370,7 +370,7 @@
           <div class="plan__logos"><img src="img/logo-sm.webp" alt="" width="240" height="111" loading="lazy" /><img src="img/logo-dance-sm.webp" alt="" width="200" height="194" loading="lazy" /></div>
           <h3>Forever Total</h3>
           <p class="plan__desc">Gym y baile en un solo plan. Entrena y baila sin límites.</p>
-          <p class="plan__price"><small>S/</small>189<span>/mes</span></p>
+          <p class="plan__price" data-price-area="ambos"><small>S/</small><b>189</b><span>/mes</span></p>
           <ul><li>Todo Forever Gym</li><li>Forever Dance de lunes a sábado</li><li>Alimentación recomendada en la web</li></ul>
           <a href="#inscripcion" class="btn btn--block" data-hover data-plan="Forever Total"><span>Empezar ahora</span></a>
         </article>
@@ -378,7 +378,7 @@
           <img class="plan__logo plan__logo--dance" src="img/logo-dance-sm.webp" alt="" width="200" height="194" loading="lazy" />
           <h3>Forever Dance</h3>
           <p class="plan__desc">La clase de baile: una profe, muchos ritmos.</p>
-          <p class="plan__price"><small>S/</small>139<span>/mes</span></p>
+          <p class="plan__price" data-price-area="danza"><small>S/</small><b>139</b><span>/mes</span></p>
           <ul><li>Lun–Sáb: 9–11, 17–19 o 19–21</li><li>Salsa, bachata, electrónica y más</li><li>Todos los niveles</li></ul>
           <a href="#inscripcion" class="btn btn--ghost btn--block" data-hover data-plan="Forever Dance"><span>Elegir plan</span></a>
         </article>
@@ -476,7 +476,7 @@
       <a href="#inicio" class="footer__up" data-hover>Ir al inicio ↑</a>
     </div>
     <blockquote class="footer__quote">
-      <div class="ph ph--round" data-label=""></div>
+      <div class="ph ph--round" data-slot="fundador" data-label=""></div>
       <p>“Aquí te pones fuerte y descubres que tu cuerpo también sabe bailar.”<span>— Nombre del fundador/a · Forever Gym &amp; Forever Dance</span></p>
     </blockquote>
     <div class="footer__word" aria-hidden="true">
@@ -495,6 +495,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="main.js?v=21"></script>
+  <script src="config.js?v=22"></script>
+  <script src="main.js?v=22"></script>
 </body>
 </html>

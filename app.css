@@ -310,3 +310,16 @@ dialog.dlg::backdrop{background:rgba(2,4,8,.75);backdrop-filter:blur(4px)}
   .wk-f--ex{grid-column:1/-1}
 }
 .auth__title{font-family:var(--f-display,inherit);font-weight:400;text-transform:uppercase;font-size:34px;line-height:1;margin-bottom:22px}
+
+/* Fotos de la web (panel) */
+.wm-group{margin:0 0 32px}
+.wm-group h3{font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:24px;margin-bottom:4px}
+.wm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:14px}
+.wm{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;background:var(--bg-2,#120f0a);box-shadow:inset 0 0 0 1px var(--line,rgba(255,255,255,.1))}
+.wm__prev{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#1b160e}
+.wm__prev img{width:100%;height:100%;object-fit:cover}
+.wm__empty{display:grid;place-items:center;height:100%;font-size:13px;color:var(--muted,#999)}
+.wm__yt{position:absolute;left:8px;bottom:8px;padding:3px 8px;border-radius:6px;background:#e00;color:#fff;font-size:11px;font-weight:600}
+.wm b{font-size:14px}
+.wm__acts{display:flex;gap:6px;flex-wrap:wrap}
+.wm__acts label{cursor:pointer}

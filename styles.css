@@ -696,3 +696,16 @@ section{position:relative}
 .footer__quote span{display:block;margin-top:6px;font-family:var(--f-body);font-style:normal;font-size:13px;color:var(--muted)}
 .footer__quote .ph--round{width:56px;height:56px}
 .gallery .gallery__tag{position:static;transform:none;display:table;margin:20px auto 0;white-space:nowrap;font-size:clamp(17px,2vw,26px);padding:10px 22px}
+
+/* Fotos y videos subidos desde el panel */
+.ph > .ph__media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.ph.has-media::after{display:none}
+.ph__yt{display:block}
+.ph__yt img{width:100%;height:100%;object-fit:cover}
+.ph__yt i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;display:grid;place-items:center;border-radius:50%;background:rgba(8,7,5,.65);color:#F6D774;font-style:normal;font-size:20px;box-shadow:inset 0 0 0 1px rgba(246,215,116,.5);transition:transform .4s}
+.ph__yt:hover i{transform:scale(1.12)}
+.ph__yt-bg{overflow:hidden;pointer-events:none}
+.ph__yt-bg iframe{position:absolute;top:50%;left:50%;width:max(100%,177.78vh);height:max(100%,56.25vw);transform:translate(-50%,-50%);border:0}
+.slot__photo.ph{position:relative;padding:0;min-height:0}
+.slot__photo.ph::after{display:none}
+.plan__price b{font-weight:inherit}

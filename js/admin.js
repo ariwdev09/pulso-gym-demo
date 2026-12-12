@@ -36,7 +36,7 @@
   }
 
   function render() {
-    const tabs = [['socios', 'Socios', data.socios.filter(s => estadoDe(s).key === 'pendiente').length], ['ejercicios', 'Ejercicios'], ['rutinas', 'Rutinas'], ['planes', 'Planes']];
+    const tabs = [['socios', 'Socios', data.socios.filter(s => estadoDe(s).key === 'pendiente').length], ['ejercicios', 'Ejercicios'], ['rutinas', 'Rutinas'], ['planes', 'Planes'], ['web', 'Fotos de la web']];
     app.innerHTML = `
       ${UI.demoBar()}
       <header class="app-top">${UI.logo}
@@ -54,7 +54,7 @@
       </main>`;
     $('#logout').onclick = async () => { await GF.auth.signOut(); location.href = 'cuenta.html'; };
     $$('[data-tab]').forEach(b => b.onclick = () => { st.tab = b.dataset.tab; render(); });
-    ({ socios: viewSocios, ejercicios: viewEjercicios, rutinas: viewRutinas, planes: viewPlanes })[st.tab]();
+    ({ socios: viewSocios, ejercicios: viewEjercicios, rutinas: viewRutinas, planes: viewPlanes, web: viewWeb })[st.tab]();
   }
 
   /* =========================================================
@@ -613,7 +613,7 @@
   function viewPlanes() {
     const v = $('#view');
     v.innerHTML = `
-      <div class="toolbar"><p class="small muted">Tipos de plan que vende el gimnasio. La duración se usa para calcular el vencimiento.</p>
+      <div class="toolbar"><p class="small muted">Tipos de plan que vende el gimnasio. La duración se usa para calcular el vencimiento.<br/><b>En la página web</b> se muestran los precios de los planes de <b>30 días</b> de Forever Gym, Forever Dance y Gym + Dance (Forever Total).</p>
         <div class="toolbar__right"><button class="b" id="newPlan">+ Agregar plan</button></div></div>
       <div class="table-wrap"><table class="t" style="min-width:640px">
         <thead><tr><th>Nombre</th><th>Área</th><th>Duración (días)</th><th>Precio (S/)</th><th></th></tr></thead>
@@ -637,6 +637,69 @@
         if (usan) return alert(`No se puede eliminar: ${usan} socio(s) tienen este plan.`);
         if (!confirm('¿Eliminar este plan?')) return;
         try { await GF.catalog.deletePlan(id); await reload(); render(); } catch (err) { alert(err.message); }
+      };
+    });
+  }
+
+  /* =========================================================
+     FOTOS DE LA WEB (lo que se ve en la página principal)
+     ========================================================= */
+  const WEB_SLOTS = [
+    ['Inicio · video o foto grande', 'Aparece a pantalla completa con “Tu cuerpo tiene algo que decir”. Ideal: un video de YouTube.', [['inicio-video', 'Video o foto principal']]],
+    ['Inicio · Fotos y videos (parte final)', 'Las dos filas que se mueven al bajar. Fotos horizontales o videos de YouTube.', Array.from({ length: 10 }, (_, i) => ['galeria-' + String(i + 1).padStart(2, '0'), 'Espacio ' + (i + 1)])],
+    ['Servicios · tarjetas', 'Una foto vertical por servicio.', [['servicio-01', 'Peso libre'], ['servicio-02', 'Clase de baile'], ['servicio-03', 'Máquinas'], ['servicio-04', 'Tu plan semanal'], ['servicio-05', 'Cardio'], ['servicio-06', 'Alimentación']]],
+    ['Nosotros', 'Foto grande junto a las cifras.', [['nosotros-sala', 'Sala de entrenamiento']]],
+    ['Horario · profesores', 'Foto de cara de cada profe (cuadrada).', [['profe-gym', 'Entrenador Forever Gym'], ['profe-manana', 'Profe de baile · mañana'], ['profe-tarde', 'Profe de baile · tarde'], ['profe-noche', 'Profe de baile · noche']]],
+    ['Pie de página', 'Foto pequeña junto a la frase del fundador.', [['fundador', 'Fundador/a']]],
+  ];
+  const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/); return m ? m[1] : null; };
+  async function viewWeb() {
+    const v = $('#view');
+    v.innerHTML = '<p class="muted">Cargando…</p>';
+    let media = [];
+    try { media = await GF.web.list(); }
+    catch (err) { v.innerHTML = `<div class="empty"><strong>Falta activar las fotos de la web</strong>Ejecuta el archivo supabase/web-publica.sql en Supabase (SQL Editor) y vuelve a abrir esta pestaña.<br/><small class="muted">${esc(err.message)}</small></div>`; return; }
+    const by = Object.fromEntries(media.map(m => [m.slot, m]));
+    const prev = m => !m ? '<div class="wm__empty">Sin foto</div>'
+      : m.tipo === 'youtube' ? `<img src="https://i.ytimg.com/vi/${esc(ytId(m.url))}/hqdefault.jpg" alt="" /><span class="wm__yt">▶ YouTube</span>`
+      : `<img src="${esc(m.url)}" alt="" />`;
+    v.innerHTML = `
+      <p class="small muted" style="margin-bottom:18px">Sube fotos desde tu celular o computadora: la página las reduce sola para que carguen rápido. Para videos, súbelos a YouTube y pega el enlace. Los cambios se ven en la web al recargarla.</p>
+      ${WEB_SLOTS.map(([title, help, slots]) => `
+        <section class="wm-group">
+          <h3>${esc(title)}</h3><p class="small muted">${esc(help)}</p>
+          <div class="wm-grid">${slots.map(([slot, label]) => `
+            <div class="wm" data-slot="${slot}">
+              <div class="wm__prev">${prev(by[slot])}</div>
+              <b>${esc(label)}</b>
+              <div class="wm__acts">
+                <label class="b b--sm">Subir foto<input type="file" accept="image/*" hidden data-up /></label>
+                <button class="b b--ghost b--sm" data-yt>YouTube</button>
+                ${by[slot] ? '<button class="b b--danger b--sm b--icon" data-rm title="Quitar">✕</button>' : ''}
+              </div>
+            </div>`).join('')}</div>
+        </section>`).join('')}`;
+    $$('.wm', v).forEach(card => {
+      const slot = card.dataset.slot;
+      $('[data-up]', card).onchange = async e => {
+        const file = e.target.files[0]; if (!file) return;
+        $('.wm__prev', card).innerHTML = '<div class="wm__empty">Subiendo…</div>';
+        try { const url = await GF.web.upload(file, slot); await GF.web.set(slot, 'foto', url); toast('Foto guardada'); }
+        catch (err) { alert(err.message); }
+        viewWeb();
+      };
+      $('[data-yt]', card).onclick = async () => {
+        const u = prompt('Pega el enlace del video de YouTube (también sirve un Short):', by[slot]?.tipo === 'youtube' ? by[slot].url : '');
+        if (u == null) return;
+        if (!ytId(u)) return alert('Ese enlace no parece de YouTube. Cópialo desde el botón “Compartir” del video.');
+        try { await GF.web.set(slot, 'youtube', u.trim()); toast('Video guardado'); } catch (err) { alert(err.message); }
+        viewWeb();
+      };
+      const rm = $('[data-rm]', card);
+      if (rm) rm.onclick = async () => {
+        if (!confirm('¿Quitar esta foto o video de la página?')) return;
+        try { await GF.web.remove(slot); toast('Quitado'); } catch (err) { alert(err.message); }
+        viewWeb();
       };
     });
   }

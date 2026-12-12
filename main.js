@@ -51,7 +51,7 @@
   const track = $('#discTrack');
   track.innerHTML = disciplines.map(d => `
     <article class="dcard" data-hover data-cursor="${d.type === 'gym' ? 'Entrena' : 'Baila'}">
-      <div class="ph" data-label="FOTO o VIDEO · ${d.name} · 800×1100"></div>
+      <div class="ph" data-slot="servicio-${d.n}" data-label="FOTO o VIDEO · ${d.name} · 800×1100"></div>
       <div class="dcard__top">
         <span class="dcard__type ${d.type === 'dance' ? 'dcard__type--dance' : ''}">${d.type === 'gym' ? 'Forever Gym' : 'Forever Dance'}</span>
         <span class="dcard__n">${d.n}</span>
@@ -80,11 +80,12 @@
         <span class="slot__time">${t}<small>${t2}</small></span>
         <span class="slot__name">${name}<small>${info}</small></span>
         <div class="slot__coach">
-          <span class="slot__photo">${p.foto ? `<img src="${p.foto}" alt="" loading="lazy" />` : ''}</span>
+          <span class="slot__photo ph" data-slot="profe-${key}"></span>
           <span class="slot__who"><b>${p.nombre || ''}</b><small>${p.rol || ''}</small></span>
           <a class="slot__wa" href="${wa}" target="_blank" rel="noopener" data-hover aria-label="Escribir por WhatsApp a ${p.nombre || 'el profe'}"><svg viewBox="0 0 32 32"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm5.8 15.7c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.7 5.8 5.1 2.2.9 3 1 4.1.8.7-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.1-.3-.2-.6-.3Z"/></svg><span>WhatsApp</span></a>
         </div>
       </div>`; }).join('') : `<p class="slots__empty">${curFilter === 'gym' ? 'Los sábados el gym está cerrado. Ese día solo hay clases de Forever Dance.' : 'No hay clases de este tipo este día.'}</p>`;
+    applyMedia(slotsEl);
     if (animated && animate) gsap.from($$('.slot', slotsEl), { y: 24, opacity: 0, duration: .6, stagger: .06, ease: 'power3.out' });
   };
   daysEl.addEventListener('click', e => { const b = e.target.closest('.day'); if (!b) return; curDay = +b.dataset.day; renderSlots(); });
@@ -125,6 +126,50 @@
     msg.textContent = `¡Listo, ${name.split(' ')[0]}! Se abrió WhatsApp: pulsa "Enviar" para que el gym reciba tu pedido.`;
     f.reset();
   });
+
+  /* ---------- Precios y fotos editables desde el panel ----------
+     La página lee los planes (precios) y las fotos/videos que el administrador
+     sube en "Fotos de la web". Si algo falla, se queda lo que está escrito. */
+  var MEDIA; // var: renderSlots la usa antes de esta línea
+  const ytId = u => { const x = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/); return x ? x[1] : null; };
+  function applyMedia(root = document) {
+    $$('[data-slot]', root).forEach(el => {
+      const m = (MEDIA || {})[el.dataset.slot];
+      el.querySelectorAll('.ph__media').forEach(x => x.remove());
+      el.classList.toggle('has-media', !!m);
+      if (!m) return;
+      if (m.tipo === 'youtube') {
+        const id = ytId(m.url); if (!id) return;
+        if (el.dataset.slot === 'inicio-video') {
+          el.insertAdjacentHTML('beforeend', `<div class="ph__media ph__yt-bg"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&modestbranding=1&rel=0" title="Video Forever" allow="autoplay; encrypted-media" tabindex="-1"></iframe></div>`);
+        } else {
+          el.insertAdjacentHTML('beforeend', `<a class="ph__media ph__yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" data-hover aria-label="Ver video en YouTube"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" /><i>▶</i></a>`);
+        }
+      } else {
+        el.insertAdjacentHTML('beforeend', `<img class="ph__media" src="${String(m.url).replace(/"/g, '&quot;')}" alt="" loading="lazy" />`);
+      }
+    });
+  }
+  function applyPrices(planes) {
+    ['gym', 'danza', 'ambos'].forEach(area => {
+      const p = planes.filter(x => x.area === area && Number(x.dias) === 30).sort((a, b) => String(a.nombre).localeCompare(b.nombre))[0];
+      const el = $(`[data-price-area="${area}"] b`);
+      if (p && el && p.precio != null) el.textContent = Number(p.precio) % 1 ? Number(p.precio).toFixed(2) : String(Number(p.precio));
+    });
+  }
+  (async () => {
+    const cfg = window.GF_CONFIG || {};
+    let planes = null, media = null;
+    if (localStorage.getItem('gf_demo') === '1') {
+      // Modo demo: usa los datos guardados en este navegador
+      try { const db = JSON.parse(localStorage.getItem('gymforever_demo_v1') || 'null'); if (db) { planes = db.planes; media = db.web_media || []; } } catch (e) {}
+    } else if (cfg.supabaseUrl && cfg.supabaseAnonKey) {
+      const get = path => fetch(`${cfg.supabaseUrl}/rest/v1/${path}`, { headers: { apikey: cfg.supabaseAnonKey } }).then(r => r.ok ? r.json() : null).catch(() => null);
+      [planes, media] = await Promise.all([get('planes?select=nombre,area,dias,precio'), get('web_media?select=slot,tipo,url')]);
+    }
+    if (Array.isArray(planes)) applyPrices(planes);
+    if (Array.isArray(media)) { MEDIA = Object.fromEntries(media.map(x => [x.slot, x])); applyMedia(); }
+  })();
 
   /* ---------- Logo del menú: alterna Forever Gym y Forever Dance ---------- */
   const swap = $('.logoswap');
