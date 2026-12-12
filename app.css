@@ -323,3 +323,5 @@ dialog.dlg::backdrop{background:rgba(2,4,8,.75);backdrop-filter:blur(4px)}
 .wm b{font-size:14px}
 .wm__acts{display:flex;gap:6px;flex-wrap:wrap}
 .wm__acts label{cursor:pointer}
+
+.web-tag{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(212,162,58,.2);color:#F3DC9A}

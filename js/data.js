@@ -81,6 +81,11 @@
     img.onerror = () => rej(new Error('Ese archivo no es una imagen válida.'));
     img.src = url;
   });
+  // Planes que se muestran en la web: por cada área, el plan de 30 días más antiguo.
+  // (Planes nuevos nunca reemplazan a estos.)
+  const webPlanIds = planes => ['gym', 'danza', 'ambos'].map(area => planes
+    .map((p, i) => ({ p, i })).filter(({ p }) => p.area === area && Number(p.dias) === 30)
+    .sort((a, b) => String(a.p.created_at || '').localeCompare(String(b.p.created_at || '')) || String(a.p.id).localeCompare(String(b.p.id)))[0]?.p.id).filter(Boolean);
   const pageUrl = file => new URL(file, location.href).href.split('#')[0].split('?')[0];
 
   /* =========================================================
@@ -319,7 +324,7 @@
 
   const engine = sb || demo;
   window.GF = {
-    mode: sb ? 'supabase' : 'demo', cfg, esc, D, DIAS, COMIDAS, AREAS, estadoDe, entrenoDia, waLink, pageUrl, isPhoneEmail, normPhone,
+    mode: sb ? 'supabase' : 'demo', cfg, esc, D, DIAS, COMIDAS, AREAS, estadoDe, entrenoDia, waLink, pageUrl, isPhoneEmail, normPhone, webPlanIds,
     ...engine,
     resetDemo: () => { demo.reset(); location.reload(); },
   };

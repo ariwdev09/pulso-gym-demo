@@ -612,18 +612,19 @@
      ========================================================= */
   function viewPlanes() {
     const v = $('#view');
+    const fijos = GF.webPlanIds(data.planes);
     v.innerHTML = `
-      <div class="toolbar"><p class="small muted">Tipos de plan que vende el gimnasio. La duración se usa para calcular el vencimiento.<br/><b>En la página web</b> se muestran los precios de los planes de <b>30 días</b> de Forever Gym, Forever Dance y Gym + Dance (Forever Total).</p>
+      <div class="toolbar"><p class="small muted">Tipos de plan que vende el gimnasio. La duración se usa para calcular el vencimiento.<br/>Los planes marcados <b>“En la web”</b> son los precios que se ven en la página principal: puedes cambiar su nombre y precio, pero no eliminarlos.</p>
         <div class="toolbar__right"><button class="b" id="newPlan">+ Agregar plan</button></div></div>
       <div class="table-wrap"><table class="t" style="min-width:640px">
         <thead><tr><th>Nombre</th><th>Área</th><th>Duración (días)</th><th>Precio (S/)</th><th></th></tr></thead>
-        <tbody>${data.planes.map(p => `<tr data-id="${p.id}">
-          <td><input class="input" data-k="nombre" value="${esc(p.nombre)}" /></td>
-          <td><select class="input" data-k="area">${Object.entries(AREAS).map(([k, l]) => `<option value="${k}" ${p.area === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
-          <td><input class="input" data-k="dias" type="number" min="1" value="${esc(p.dias)}" /></td>
+        <tbody>${data.planes.map(p => { const fijo = fijos.includes(p.id); return `<tr data-id="${p.id}">
+          <td><input class="input" data-k="nombre" value="${esc(p.nombre)}" />${fijo ? '<small class="web-tag">En la web</small>' : ''}</td>
+          <td><select class="input" data-k="area" ${fijo ? 'disabled title="Plan de la web: el área no se cambia"' : ''}>${Object.entries(AREAS).map(([k, l]) => `<option value="${k}" ${p.area === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+          <td><input class="input" data-k="dias" type="number" min="1" value="${esc(p.dias)}" ${fijo ? 'disabled title="Plan de la web: siempre 30 días"' : ''} /></td>
           <td><input class="input" data-k="precio" type="number" min="0" step="0.5" value="${esc(p.precio)}" /></td>
-          <td><div class="acts"><button class="b b--sm" data-save>Guardar</button><button class="b b--danger b--sm b--icon" data-del title="Eliminar">✕</button></div></td>
-        </tr>`).join('')}</tbody></table></div>`;
+          <td><div class="acts"><button class="b b--sm" data-save>Guardar</button>${fijo ? '<span class="b b--ghost b--sm b--icon" title="Este plan se muestra en la web y no se puede eliminar">🔒</span>' : '<button class="b b--danger b--sm b--icon" data-del title="Eliminar">✕</button>'}</div></td>
+        </tr>`; }).join('')}</tbody></table></div>`;
     $('#newPlan').onclick = async () => { await GF.catalog.savePlan({ nombre: 'Nuevo plan', area: 'gym', dias: 30, precio: 0 }); await reload(); render(); };
     $$('tr[data-id]', v).forEach(tr => {
       const id = tr.dataset.id;
@@ -632,7 +633,9 @@
         if (!row.nombre || !row.dias) return toast('Completa nombre y duración');
         try { await GF.catalog.savePlan({ id, ...row }); await reload(); render(); toast('Plan guardado'); } catch (err) { alert(err.message); }
       };
-      $('[data-del]', tr).onclick = async () => {
+      const delBtn = $('[data-del]', tr);
+      if (delBtn) delBtn.onclick = async () => {
+        if (GF.webPlanIds(data.planes).includes(id)) return alert('Este plan se muestra en la web y no se puede eliminar.');
         const usan = data.socios.filter(s => s.plan_id === id).length;
         if (usan) return alert(`No se puede eliminar: ${usan} socio(s) tienen este plan.`);
         if (!confirm('¿Eliminar este plan?')) return;

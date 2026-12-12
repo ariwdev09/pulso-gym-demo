@@ -152,7 +152,9 @@
   }
   function applyPrices(planes) {
     ['gym', 'danza', 'ambos'].forEach(area => {
-      const p = planes.filter(x => x.area === area && Number(x.dias) === 30).sort((a, b) => String(a.nombre).localeCompare(b.nombre))[0];
+      // Igual que en el panel: el plan de 30 días más antiguo de cada área
+      const p = planes.map((x, i) => ({ x, i })).filter(({ x }) => x.area === area && Number(x.dias) === 30)
+        .sort((a, b) => String(a.x.created_at || '').localeCompare(String(b.x.created_at || '')) || String(a.x.id).localeCompare(String(b.x.id)))[0]?.x;
       const el = $(`[data-price-area="${area}"] b`);
       if (p && el && p.precio != null) el.textContent = Number(p.precio) % 1 ? Number(p.precio).toFixed(2) : String(Number(p.precio));
     });
@@ -165,7 +167,7 @@
       try { const db = JSON.parse(localStorage.getItem('gymforever_demo_v1') || 'null'); if (db) { planes = db.planes; media = db.web_media || []; } } catch (e) {}
     } else if (cfg.supabaseUrl && cfg.supabaseAnonKey) {
       const get = path => fetch(`${cfg.supabaseUrl}/rest/v1/${path}`, { headers: { apikey: cfg.supabaseAnonKey } }).then(r => r.ok ? r.json() : null).catch(() => null);
-      [planes, media] = await Promise.all([get('planes?select=nombre,area,dias,precio'), get('web_media?select=slot,tipo,url')]);
+      [planes, media] = await Promise.all([get('planes?select=id,nombre,area,dias,precio,created_at'), get('web_media?select=slot,tipo,url')]);
     }
     if (Array.isArray(planes)) applyPrices(planes);
     if (Array.isArray(media)) { MEDIA = Object.fromEntries(media.map(x => [x.slot, x])); applyMedia(); }
