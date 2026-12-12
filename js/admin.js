@@ -112,7 +112,7 @@
               <button class="b b--ghost b--sm b--icon" title="Editar datos" data-edit="${s.id}">✎</button>
             </div></td></tr>`;
         }).join('')}</tbody></table></div>`
-        : `<div class="empty"><strong>No hay socios con ese filtro</strong>Los nuevos registros de la web aparecen en "Por activar".</div>`}`;
+        : `<div class="empty"><strong>No hay socios con ese filtro</strong>Crea socios con el botón "+ Nuevo socio".</div>`}`;
 
     $$('[data-f]', v).forEach(b => b.onclick = () => { st.filtro = b.dataset.f; viewSocios(); });
     $$('[data-a]', v).forEach(b => b.onclick = () => { st.area = b.dataset.a; viewSocios(); });
@@ -173,7 +173,8 @@
   /* ---------- Nuevo socio (lo registra el entrenador) ---------- */
   const dlgNuevo = UI.dialog('dlgNuevo');
   function openNuevoSocio() {
-    const clave = String(Math.floor(100000 + Math.random() * 900000));
+    const gen = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, '0'); };
+    const clave = gen();
     dlgNuevo.innerHTML = `
       <form method="dialog" id="fNuevo">
         <div class="dlg__head"><h3>Nuevo socio</h3><button type="button" class="x" data-close>✕</button></div>
@@ -184,7 +185,7 @@
           </div>
           <div class="row">
             <label class="field"><span>Área</span><select class="input" name="area">${Object.entries(AREAS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
-            <label class="field"><span>Contraseña inicial (mínimo 6)</span><input class="input" name="password" required minlength="6" value="${clave}" /></label>
+            <div class="field"><span>Contraseña (la genera el sistema)</span><div style="display:flex;gap:8px"><input class="input" name="password" value="${clave}" readonly style="letter-spacing:.2em;font-weight:600" /><button type="button" class="b b--ghost" id="nvGen" title="Generar otra">↻</button></div></div>
           </div>
           <label class="field"><span>Plan</span><select class="input" name="plan"><option value="">Sin plan todavía (queda pendiente)</option>${data.planes.map(p => `<option value="${p.id}">${esc(p.nombre)} — ${p.dias} días — S/ ${esc(p.precio)}</option>`).join('')}</select></label>
           <div class="row" id="nvFechas" hidden>
@@ -192,7 +193,7 @@
             <label class="field"><span>Vence el</span><input class="input" type="date" name="fin" /></label>
           </div>
           <label class="field" id="nvPago" hidden><span>Pago (opcional)</span><input class="input" name="pago" placeholder="Ej. Yape S/ 129 – op. 123456" /></label>
-          <p class="small muted">El socio entrará con su celular y esta contraseña. Al guardar podrás enviárselos por WhatsApp.</p>
+          <p class="small muted">El socio entrará con su celular y esta contraseña de 6 números. Al guardar podrás enviársela por WhatsApp.</p>
           <p class="msg" id="nvMsg"></p>
         </div>
         <div class="dlg__foot"><button type="button" class="b b--ghost" data-close>Cancelar</button><button class="b" id="nvOk">Crear socio</button></div>
@@ -200,13 +201,14 @@
     const f = $('#fNuevo'), msg = $('#nvMsg');
     const calc = () => { const p = planById(f.plan.value); $('#nvFechas').hidden = $('#nvPago').hidden = !p; if (p && f.inicio.value) f.fin.value = D.iso(D.add(D.parse(f.inicio.value), p.dias - 1)); };
     f.plan.onchange = calc; f.inicio.onchange = calc;
+    $('#nvGen').onclick = () => { f.password.value = gen(); };
     f.onsubmit = async ev => {
       ev.preventDefault();
       const nombre = f.nombre.value.trim(), tel = GF.normPhone(f.telefono.value), pw = f.password.value.trim();
       const fail = m => { msg.className = 'msg msg--err'; msg.textContent = m; };
       if (!nombre) return fail('Escribe el nombre.');
       if (tel.length !== 9) return fail('Revisa el celular (9 dígitos).');
-      if (pw.length < 6) return fail('La contraseña debe tener al menos 6 caracteres.');
+      if (!/^\d{6}$/.test(pw)) return fail('La contraseña debe ser de 6 números.');
       $('#nvOk').disabled = true; msg.className = 'msg'; msg.textContent = 'Creando…';
       try {
         const id = await GF.socios.create({ nombre, telefono: tel, password: pw, area: f.area.value });

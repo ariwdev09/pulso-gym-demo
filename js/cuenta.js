@@ -14,7 +14,6 @@
   const exById = id => cat.ejercicios.find(e => e.id === id);
   const rutById = id => cat.rutinas.find(r => r.id === id);
   const state = { tab: 'semana', week: D.iso(D.monday(new Date())), day: D.weekday(new Date()), sub: 'entreno', grupo: 'Todos', area: null, q: '' };
-  if (location.hash === '#registro') state.authTab = 'registro';
 
   /* ---------- Arranque ---------- */
   async function boot() {
@@ -31,10 +30,9 @@
   }
 
   /* =========================================================
-     INGRESAR / CREAR CUENTA
+     INGRESAR (las cuentas las crea el entrenador)
      ========================================================= */
   function renderAuth(msg = '') {
-    const reg = state.authTab === 'registro';
     app.innerHTML = `
       ${UI.demoBar()}
       <header class="app-top">${UI.logo}<div class="app-top__right"><a href="index.html">← Volver a la web</a></div></header>
@@ -46,24 +44,7 @@
           <ul><li>Rutina de cada día con fotos</li><li>Recomendaciones de alimentación</li><li>Aviso antes de que venza tu plan</li></ul>
         </div>
         <div class="auth__form">
-          <div class="tabs"><button class="${reg ? '' : 'is-on'}" data-auth="ingresar">Ingresar</button><button class="${reg ? 'is-on' : ''}" data-auth="registro">Crear cuenta</button></div>
-          ${reg ? `
-          <form id="fReg" novalidate>
-            <label class="field"><span>Nombre completo</span><input class="input" name="nombre" required autocomplete="name" /></label>
-            <label class="field"><span>Celular (WhatsApp)</span><input class="input" name="telefono" required inputmode="tel" autocomplete="tel" placeholder="9XX XXX XXX" /></label>
-            <label class="field"><span>Crea tu contraseña (mínimo 6)</span><input class="input" name="password" type="password" required minlength="6" autocomplete="new-password" /></label>
-            <div class="field"><span>Vengo por</span>
-              <div class="seg">
-                <label><input type="radio" name="area" value="gym" checked /><span>Gym</span></label>
-                <label><input type="radio" name="area" value="danza" /><span>Forever Dance</span></label>
-                <label><input type="radio" name="area" value="ambos" /><span>Los dos</span></label>
-              </div>
-            </div>
-            <label class="check"><input type="checkbox" name="ok" required /> Acepto que Forever guarde mis datos para gestionar mi membresía y contactarme por WhatsApp.</label>
-            <button class="b" style="width:100%;height:48px">Crear mi cuenta</button>
-            <p class="msg ${msg ? 'msg--err' : ''}" id="authMsg">${esc(msg)}</p>
-            <p class="small muted">Para ingresar usarás tu celular y esta contraseña. Después de registrarte, el administrador activará tu cuenta cuando confirme tu pago.</p>
-          </form>` : `
+          <h2 class="auth__title">Ingresar</h2>
           <form id="fLogin" novalidate>
             <label class="field"><span>Celular</span><input class="input" name="usuario" required autocomplete="username" placeholder="9XX XXX XXX" /></label>
             <label class="field"><span>Contraseña</span><input class="input" name="password" type="password" required autocomplete="current-password" /></label>
@@ -71,7 +52,8 @@
             <p class="msg ${msg ? 'msg--err' : ''}" id="authMsg">${esc(msg)}</p>
             <button type="button" class="linkbtn" id="forgot">¿Olvidaste tu contraseña?</button>
             <p class="small muted">Administradores: pueden ingresar con su correo.</p>
-          </form>`}
+            <p class="small muted" style="margin-top:14px">¿Aún no tienes cuenta? Tu entrenador la crea cuando te inscribes en Forever. <a href="${waLink(cfg.whatsappGym, 'Hola, quiero inscribirme en Forever.')}" target="_blank" rel="noopener" style="text-decoration:underline">Escríbenos por WhatsApp</a></p>
+          </form>
           ${GF.mode === 'demo' ? `
           <div class="auth__demo">
             <p class="small muted">Demo: entra con un usuario de ejemplo</p>
@@ -83,7 +65,6 @@
         </div>
       </section>`;
 
-    $$('[data-auth]').forEach(b => b.onclick = () => { state.authTab = b.dataset.auth; renderAuth(); });
     $$('[data-demo]').forEach(b => b.onclick = async () => {
       await GF.auth.demoLogin(b.dataset.demo);
       if (b.dataset.demo === 'admin') location.href = 'admin.html'; else boot();
@@ -106,19 +87,6 @@
       const wa = GF.waLink(GF.cfg.whatsappGym, `Hola, olvidé mi contraseña de Forever. Mi celular es ${id || '...'}.`);
       out.className = 'msg msg--ok';
       out.innerHTML = `Escríbele al gym por WhatsApp y te ayudarán a cambiarla. <a href="${wa}" target="_blank" rel="noopener" style="text-decoration:underline">Abrir WhatsApp</a>`;
-    });
-    $('#fReg')?.addEventListener('submit', async e => {
-      e.preventDefault(); const f = new FormData(e.target);
-      const d = Object.fromEntries(f); d.nombre = (d.nombre || '').trim();
-      if (!d.nombre || !d.telefono || !d.password) return fail('Completa todos los campos.');
-      if (GF.normPhone(d.telefono).length !== 9) return fail('Revisa tu número de celular (9 dígitos).');
-      if (d.password.length < 6) return fail('La contraseña debe tener al menos 6 caracteres.');
-      if (!d.ok) return fail('Debes aceptar el uso de tus datos para continuar.');
-      try {
-        const r = await GF.auth.signUp(d);
-        if (r.needsConfirm) { out.className = 'msg msg--ok'; out.textContent = 'Te enviamos un correo para confirmar tu cuenta. Ábrelo y luego ingresa.'; return; }
-        boot();
-      } catch (err) { fail(err.message); }
     });
   }
 
