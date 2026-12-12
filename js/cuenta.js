@@ -20,6 +20,8 @@
     const s = await GF.auth.session().catch(() => null);
     if (!s || !s.profile) return renderAuth();
     me = s.profile;
+    // Un administrador no tiene zona de socio: va directo a su panel
+    if (me.rol === 'admin') { location.replace('admin.html'); return; }
     // Solo un socio con plan vigente recibe ejercicios y rutinas (la base de datos aplica la misma regla)
     const ok = puedeVer();
     const [ejercicios, rutinas, planes] = await Promise.all([ok ? GF.catalog.ejercicios() : [], ok ? GF.catalog.rutinas() : [], GF.catalog.planes()]);
@@ -129,7 +131,6 @@
       <header class="app-top">${UI.logo}
         <div class="app-top__right">
           <a href="index.html" class="hide-sm">Ver la web</a>
-          ${me.rol === 'admin' ? '<a href="admin.html">Panel admin</a>' : ''}
           <span class="app-top__user"><span class="avatar">${esc(UI.initials(me.nombre))}</span><span class="hide-sm">${esc(first)}</span></span>
           <button class="b b--ghost b--sm" id="logout">Salir</button>
         </div>
