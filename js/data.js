@@ -86,6 +86,9 @@
   const webPlanIds = planes => ['gym', 'danza', 'ambos'].map(area => planes
     .map((p, i) => ({ p, i })).filter(({ p }) => p.area === area && Number(p.dias) === 30)
     .sort((a, b) => String(a.p.created_at || '').localeCompare(String(b.p.created_at || '')) || String(a.p.id).localeCompare(String(b.p.id)))[0]?.p.id).filter(Boolean);
+  // Tiempo pagado en palabras: 60 días → "2 meses". Tolera meses de calendario (59–62 días).
+  const diasTxt = d => { const m = Math.round(d / 30); return m >= 1 && Math.abs(d - m * 30) <= Math.max(2, Math.ceil(m / 2)) ? `${m} ${m === 1 ? 'mes' : 'meses'}` : `${d} ${d === 1 ? 'día' : 'días'}`; };
+  const tiempoPagado = (ini, fin) => { if (!ini || !fin) return ''; const d = Math.round((D.parse(fin) - D.parse(ini)) / 864e5) + 1; return d > 0 ? diasTxt(d) : ''; };
   const pageUrl = file => new URL(file, location.href).href.split('#')[0].split('?')[0];
 
   /* =========================================================
@@ -342,7 +345,7 @@
 
   const engine = sb || demo;
   window.GF = {
-    mode: sb ? 'supabase' : 'demo', cfg, esc, D, DIAS, COMIDAS, AREAS, estadoDe, entrenoDia, waLink, pageUrl, isPhoneEmail, normPhone, webPlanIds,
+    mode: sb ? 'supabase' : 'demo', cfg, esc, D, DIAS, COMIDAS, AREAS, estadoDe, entrenoDia, waLink, pageUrl, isPhoneEmail, normPhone, webPlanIds, diasTxt, tiempoPagado,
     ...engine,
     resetDemo: () => { demo.reset(); location.reload(); },
   };

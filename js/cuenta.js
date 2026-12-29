@@ -284,7 +284,7 @@
             <div><dt>Plan</dt><dd>${esc(plan ? plan.nombre : '—')}</dd></div>
             <div><dt>Inicio</dt><dd>${f(me.fecha_inicio)}</dd></div>
             <div><dt>Vencimiento</dt><dd>${f(me.fecha_vencimiento)}</dd></div>
-            <div><dt>Área</dt><dd>${esc(AREAS[me.area] || '')}</dd></div>
+            <div><dt>Tiempo pagado</dt><dd>${esc(GF.tiempoPagado(me.fecha_inicio, me.fecha_vencimiento) || '—')}</dd></div>
           </dl>
           <a class="b b--wa" style="margin-top:18px" target="_blank" rel="noopener" href="${waLink(cfg.whatsappGym, `Hola, soy ${me.nombre}. Quiero consultar sobre mi plan.`)}">${UI.waIcon} Consultar por WhatsApp</a>
         </div>

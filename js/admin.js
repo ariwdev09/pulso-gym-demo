@@ -13,10 +13,33 @@
   let data = { socios: [], planes: [], ejercicios: [], rutinas: [] };
   const st = { tab: 'socios', filtro: 'todos', area: 'todas', q: '', exArea: 'todos', exQ: '' };
   const planById = id => data.planes.find(p => p.id === id);
-  // Cada socio solo puede tener planes de su área (si un área no tiene planes, se muestran todos)
-  const planesDe = area => { const l = data.planes.filter(p => p.area === area); return l.length ? l : data.planes; };
-  const planOpts = (area, sel) => planesDe(area).map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(p.nombre)} — ${p.dias} días — S/ ${esc(p.precio)}</option>`).join('');
+  // El área del socio sale siempre de su plan: solo se elige el plan.
+  const planOpts = sel => data.planes.map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(p.nombre)} — S/ ${esc(p.precio)} por ${p.dias} días</option>`).join('');
   const planAjeno = s => { const p = planById(s.plan_id); return !!p && p.area !== s.area; };
+  const soles = n => 'S/ ' + (Number.isInteger(n) ? n : n.toFixed(2));
+  // Campos del pago (activar, renovar y nuevo socio): meses, fechas y total
+  const pagoHTML = inicio => `
+          <label class="field"><span>¿Cuántos meses pagó?</span><select class="input" name="veces"></select></label>
+          <div class="row">
+            <label class="field"><span>Fecha de inicio</span><input class="input" type="date" name="inicio" value="${inicio}" /></label>
+            <label class="field"><span>Vence el</span><input class="input" type="date" name="fin" /></label>
+          </div>
+          <p class="total" data-total></p>
+          <label class="field"><span>Nota de pago (opcional)</span><input class="input" name="pago" placeholder="Ej. Yape – op. 123456" /></label>`;
+  function bindPago(f) {
+    const calc = () => {
+      const p = planById(f.plan.value), v = Number(f.veces.value) || 1;
+      if (p && f.inicio.value) f.fin.value = D.iso(D.add(D.parse(f.inicio.value), p.dias * v - 1));
+      $('[data-total]', f).innerHTML = p ? `Total a cobrar: <b>${soles(p.precio * v)}</b>${v > 1 ? ` <span class="muted">(${v} × ${soles(Number(p.precio))})</span>` : ''}` : '';
+    };
+    const llenar = () => {
+      const p = planById(f.plan.value), antes = f.veces.value, max = p ? Math.max(1, Math.min(12, Math.floor(360 / p.dias))) : 1;
+      f.veces.innerHTML = Array.from({ length: max }, (_, i) => `<option value="${i + 1}">${p ? GF.diasTxt(p.dias * (i + 1)) : '1 mes'}</option>`).join('');
+      if (Number(antes) <= max && antes) f.veces.value = antes;
+      calc();
+    };
+    f.plan.onchange = llenar; f.veces.onchange = calc; f.inicio.onchange = calc; llenar();
+  }
   const exById = id => data.ejercicios.find(e => e.id === id);
   const rutById = id => data.rutinas.find(r => r.id === id);
   const fmtD = d => d ? D.fmt(d, { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
@@ -91,7 +114,7 @@
     v.innerHTML = `
       <div class="stats">${cards.map(([k, l, c]) => `<button class="stat-card ${c ? 'stat-card--' + c : ''} ${st.filtro === k ? 'is-on' : ''}" data-f="${k}"><b>${count(k)}</b><span>${l}</span></button>`).join('')}</div>
       <div class="toolbar">
-        <div class="chips">${[['todas', 'Todas las áreas'], ['gym', 'Forever Gym'], ['danza', 'Forever Dance'], ['ambos', 'Gym + Dance']].map(([k, l]) => `<button class="chip ${st.area === k ? 'is-on' : ''}" data-a="${k}">${l}</button>`).join('')}</div>
+        <div class="chips">${[['todas', 'Todos'], ['gym', 'Forever Gym'], ['danza', 'Forever Dance'], ['ambos', 'Gym + Dance']].map(([k, l]) => `<button class="chip ${st.area === k ? 'is-on' : ''}" data-a="${k}">${l}</button>`).join('')}</div>
         <div class="toolbar__right">
           <input class="input search" id="q" placeholder="Buscar nombre, celular o correo…" value="${esc(st.q)}" />
           <button class="b b--ghost" id="csv">Descargar Excel (CSV)</button>
@@ -99,14 +122,13 @@
         </div>
       </div>
       ${list.length ? `<div class="table-wrap"><table class="t">
-        <thead><tr><th>Socio</th><th>Área</th><th>Plan</th><th>Vence</th><th>Estado</th><th style="text-align:right">Acciones</th></tr></thead>
+        <thead><tr><th>Socio</th><th>Plan</th><th>Vence</th><th>Estado</th><th style="text-align:right">Acciones</th></tr></thead>
         <tbody>${list.map(({ s, e }) => {
           const p = planById(s.plan_id);
           const canWeek = ['activo', 'por_vencer', 'vencido'].includes(e.key);
           return `<tr>
             <td><div class="who"><span class="avatar">${esc(UI.initials(s.nombre))}</span><div>${esc(s.nombre)}<small>${esc(s.telefono || '')}${s.email && !GF.isPhoneEmail(s.email) ? ' · ' + esc(s.email) : ''}</small></div></div></td>
-            <td>${UI.areaTag(s.area)}</td>
-            <td>${esc(p ? p.nombre : '—')}${planAjeno(s) ? '<br/><small class="plan-mal">⚠ No es de su área. Corrígelo en ✎</small>' : ''}</td>
+            <td>${esc(p ? p.nombre : '—')}${p && GF.tiempoPagado(s.fecha_inicio, s.fecha_vencimiento) ? ` · ${GF.tiempoPagado(s.fecha_inicio, s.fecha_vencimiento)}` : ''}${planAjeno(s) ? `<br/><small class="plan-mal">⚠ Estaba en ${esc(AREAS[s.area])}. Confirma su plan en ✎</small>` : ''}</td>
             <td>${fmtD(s.fecha_vencimiento)}${e.dias != null ? `<br/><small class="muted">${e.dias < 0 ? `hace ${-e.dias} d` : e.dias === 0 ? 'hoy' : `en ${e.dias} d`}</small>` : ''}</td>
             <td>${UI.badge(e)}</td>
             <td><div class="acts">
@@ -131,8 +153,8 @@
   }
 
   function exportCSV() {
-    const rows = [['Nombre', 'Celular', 'Correo', 'Área', 'Plan', 'Inicio', 'Vencimiento', 'Estado', 'Pago', 'Registrado']];
-    data.socios.forEach(s => rows.push([s.nombre, s.telefono, GF.isPhoneEmail(s.email) ? '' : s.email, AREAS[s.area], planById(s.plan_id)?.nombre || '', s.fecha_inicio || '', s.fecha_vencimiento || '', estadoDe(s).label, s.nota_pago || '', (s.created_at || '').slice(0, 10)]));
+    const rows = [['Nombre', 'Celular', 'Correo', 'Plan', 'Tiempo pagado', 'Inicio', 'Vencimiento', 'Estado', 'Pago', 'Registrado']];
+    data.socios.forEach(s => rows.push([s.nombre, s.telefono, GF.isPhoneEmail(s.email) ? '' : s.email, planById(s.plan_id)?.nombre || '', GF.tiempoPagado(s.fecha_inicio, s.fecha_vencimiento), s.fecha_inicio || '', s.fecha_vencimiento || '', estadoDe(s).label, s.nota_pago || '', (s.created_at || '').slice(0, 10)]));
     const csv = '﻿' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -143,33 +165,28 @@
   const dlgPlan = UI.dialog('dlgPlan');
   function openPlanDlg(id) {
     const s = data.socios.find(x => x.id === id), e = estadoDe(s);
-    const planes = planesDe(s.area);
-    const def = planById(s.plan_id) && planes.includes(planById(s.plan_id)) ? s.plan_id : planes[0]?.id;
+    const def = planById(s.plan_id) ? s.plan_id : GF.webPlanIds(data.planes).find(x => planById(x).area === s.area);
     // Renovación: si aún no venció, la nueva etapa empieza al día siguiente del vencimiento
     const inicio = (s.fecha_vencimiento && D.parse(s.fecha_vencimiento) >= D.today()) ? D.iso(D.add(D.parse(s.fecha_vencimiento), 1)) : D.iso(D.today());
     dlgPlan.innerHTML = `
       <form method="dialog" id="fPlan">
         <div class="dlg__head"><h3>${e.key === 'pendiente' ? 'Activar' : 'Renovar'} · ${esc(s.nombre)}</h3><button type="button" class="x" data-close>✕</button></div>
         <div class="dlg__body">
-          <p class="small muted" style="margin-bottom:16px">${UI.areaTag(s.area)} &nbsp; Estado actual: ${UI.badge(e)} ${s.fecha_vencimiento ? '· vence ' + fmtD(s.fecha_vencimiento) : ''}</p>
-          <label class="field"><span>Plan</span><select class="input" name="plan">${planOpts(s.area, def)}</select></label>
-          <div class="row">
-            <label class="field"><span>Fecha de inicio</span><input class="input" type="date" name="inicio" value="${inicio}" required /></label>
-            <label class="field"><span>Vence el</span><input class="input" type="date" name="fin" required /></label>
-          </div>
-          <label class="field"><span>Pago (opcional)</span><input class="input" name="pago" placeholder="Ej. Yape S/ 129 – op. 123456" value="" /></label>
-          <p class="small muted">El vencimiento se calcula solo con la duración del plan; puedes cambiarlo a mano si hace falta. Solo salen los planes de su área: para cambiarla usa ✎.</p>
+          <p class="small muted" style="margin-bottom:16px">Estado actual: ${UI.badge(e)} ${s.fecha_vencimiento ? '· vence ' + fmtD(s.fecha_vencimiento) : ''}</p>
+          <label class="field"><span>Plan</span><select class="input" name="plan">${planOpts(def)}</select></label>
+          ${pagoHTML(inicio)}
+          <p class="small muted">El vencimiento se calcula solo; puedes cambiarlo a mano si hace falta.</p>
         </div>
         <div class="dlg__foot"><button type="button" class="b b--ghost" data-close>Cancelar</button><button class="b" value="ok">${e.key === 'pendiente' ? 'Activar socio' : 'Guardar renovación'}</button></div>
       </form>`;
     const f = $('#fPlan');
-    const calc = () => { const p = planById(f.plan.value); if (p && f.inicio.value) f.fin.value = D.iso(D.add(D.parse(f.inicio.value), p.dias - 1)); };
-    f.plan.onchange = calc; f.inicio.onchange = calc; calc();
+    bindPago(f);
     f.onsubmit = async ev => {
       ev.preventDefault();
-      if (!f.inicio.value || !f.fin.value) return;
+      if (!f.inicio.value || !f.fin.value) return alert('Completa las fechas.');
+      if (f.fin.value < f.inicio.value) return alert('El vencimiento no puede ser antes del inicio.');
       try {
-        await GF.socios.update(id, { estado: 'activo', plan_id: f.plan.value, fecha_inicio: f.inicio.value, fecha_vencimiento: f.fin.value, nota_pago: f.pago.value || s.nota_pago || '' });
+        await GF.socios.update(id, { estado: 'activo', plan_id: f.plan.value, area: planById(f.plan.value).area, fecha_inicio: f.inicio.value, fecha_vencimiento: f.fin.value, nota_pago: f.pago.value || s.nota_pago || '' });
         dlgPlan.close(); await reload(); render(); toast(`${s.nombre.split(' ')[0]} activo hasta el ${fmtD(f.fin.value)}`);
       } catch (err) { alert(err.message); }
     };
@@ -213,24 +230,19 @@
             <label class="field"><span>Celular (WhatsApp)</span><input class="input" name="telefono" required inputmode="tel" placeholder="9XX XXX XXX" /></label>
           </div>
           <div class="row">
-            <label class="field"><span>Área</span><select class="input" name="area">${Object.entries(AREAS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+            <label class="field"><span>Plan</span><select class="input" name="plan" required><option value="">Elige el plan…</option>${planOpts()}</select></label>
             <div class="field"><span>Contraseña (la genera el sistema)</span><div style="display:flex;gap:8px"><input class="input" name="password" value="${clave}" readonly style="letter-spacing:.2em;font-weight:600" /><button type="button" class="b b--ghost" id="nvGen" title="Generar otra">↻</button></div></div>
           </div>
-          <label class="field"><span>Plan</span><select class="input" name="plan"><option value="">Sin plan todavía (queda pendiente)</option>${planOpts('gym')}</select></label>
-          <div class="row" id="nvFechas" hidden>
-            <label class="field"><span>Fecha de inicio</span><input class="input" type="date" name="inicio" value="${D.iso(D.today())}" /></label>
-            <label class="field"><span>Vence el</span><input class="input" type="date" name="fin" /></label>
-          </div>
-          <label class="field" id="nvPago" hidden><span>Pago (opcional)</span><input class="input" name="pago" placeholder="Ej. Yape S/ 129 – op. 123456" /></label>
+          <label class="check"><input type="checkbox" name="nopaga" /> Aún no paga (queda pendiente hasta que lo actives)</label>
+          <div id="nvPago">${pagoHTML(D.iso(D.today()))}</div>
           <p class="small muted">El socio entrará con su celular y esta contraseña de 6 números. Al guardar podrás enviársela por WhatsApp.</p>
           <p class="msg" id="nvMsg"></p>
         </div>
         <div class="dlg__foot"><button type="button" class="b b--ghost" data-close>Cancelar</button><button class="b" id="nvOk">Crear socio</button></div>
       </form>`;
     const f = $('#fNuevo'), msg = $('#nvMsg');
-    const calc = () => { const p = planById(f.plan.value); $('#nvFechas').hidden = $('#nvPago').hidden = !p; if (p && f.inicio.value) f.fin.value = D.iso(D.add(D.parse(f.inicio.value), p.dias - 1)); };
-    f.plan.onchange = calc; f.inicio.onchange = calc;
-    f.area.onchange = () => { f.plan.innerHTML = '<option value="">Sin plan todavía (queda pendiente)</option>' + planOpts(f.area.value); calc(); };
+    bindPago(f);
+    f.nopaga.onchange = () => { $('#nvPago').hidden = f.nopaga.checked; };
     $('#nvGen').onclick = () => { f.password.value = gen(); };
     let creado = null; // si la cuenta se creó pero falló el plan, al reintentar no se vuelve a crear
     f.onsubmit = async ev => {
@@ -241,20 +253,23 @@
       if (tel.length !== 9) return fail('Revisa el celular (9 dígitos).');
       if (!/^\d{6}$/.test(pw)) return fail('La contraseña debe ser de 6 números.');
       const p = planById(f.plan.value);
-      if (p && (!f.inicio.value || !f.fin.value)) return fail('Completa las fechas del plan.');
+      if (!p) return fail('Elige el plan.');
+      const pagado = !f.nopaga.checked;
+      if (pagado && (!f.inicio.value || !f.fin.value)) return fail('Completa las fechas del plan.');
+      if (pagado && f.fin.value < f.inicio.value) return fail('El vencimiento no puede ser antes del inicio.');
       $('#nvOk').disabled = true; msg.className = 'msg'; msg.textContent = 'Creando…';
       try {
         if (!creado) {
-          creado = await GF.socios.create({ nombre, telefono: tel, password: pw, area: f.area.value });
+          creado = await GF.socios.create({ nombre, telefono: tel, password: pw, area: p.area });
           f.telefono.readOnly = true; $('#nvGen').disabled = true;
         }
         const id = creado;
         await GF.socios.setPassword(id, pw); // la deja guardada para poder verla después
-        if (p) await GF.socios.update(id, { estado: 'activo', plan_id: p.id, fecha_inicio: f.inicio.value, fecha_vencimiento: f.fin.value, nota_pago: f.pago.value || '' });
+        await GF.socios.update(id, { plan_id: p.id, area: p.area, ...(pagado ? { estado: 'activo', fecha_inicio: f.inicio.value, fecha_vencimiento: f.fin.value, nota_pago: f.pago.value || '' } : {}) });
         await reload(); render();
         const texto = `Hola ${nombre.split(' ')[0]}, ya tienes tu cuenta en Forever 💪\n\nIngresa aquí: ${pageUrl('cuenta.html')}\nCelular: ${tel}\nContraseña: ${pw}\n\nAhí verás tu rutina y alimentación de cada semana.`;
         showDatos(dlgNuevo, { titulo: 'Socio creado', tel, texto, clave: pw,
-          intro: `<strong>${esc(nombre)}</strong> ya tiene su cuenta${p ? ` y está activo hasta el ${fmtD(f.fin.value)}` : ' (pendiente de activar)'}. Envíale estos datos:` });
+          intro: `<strong>${esc(nombre)}</strong> ya tiene su cuenta${pagado ? ` y está activo hasta el ${fmtD(f.fin.value)}` : ' (pendiente de activar)'}. Envíale estos datos:` });
       } catch (err) { $('#nvOk').disabled = false; fail(err.message); }
     };
     dlgNuevo.showModal();
@@ -315,28 +330,18 @@
           </div>
           <div class="row">
             <label class="field"><span>Correo</span><input class="input" value="${esc(s.email && !GF.isPhoneEmail(s.email) ? s.email : '— (entra con su celular)')}" disabled /></label>
-            <label class="field"><span>Área</span><select class="input" name="area">${Object.entries(AREAS).map(([k, l]) => `<option value="${k}" ${s.area === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+            <label class="field"><span>Plan</span><select class="input" name="plan">${planById(s.plan_id) ? '' : '<option value="">Sin plan</option>'}${planOpts(s.plan_id)}</select></label>
           </div>
           <div class="row">
             <label class="field"><span>Estado</span><select class="input" name="estado">${[['pendiente', 'Pendiente'], ['activo', 'Activo'], ['suspendido', 'Suspendido']].map(([k, l]) => `<option value="${k}" ${s.estado === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
             <label class="field"><span>Vencimiento</span><input class="input" type="date" name="fin" value="${s.fecha_vencimiento || ''}" /></label>
           </div>
-          <label class="field"><span>Plan (cambiarlo aquí no mueve las fechas)</span><select class="input" name="plan"></select></label>
           <label class="field"><span>Nota de pago / observaciones</span><input class="input" name="pago" value="${esc(s.nota_pago || '')}" /></label>
-          <p class="small muted">Registrado el ${fmtD((s.created_at || '').slice(0, 10))}.</p>
+          <p class="small muted">Registrado el ${fmtD((s.created_at || '').slice(0, 10))}. Cambiar el plan aquí no mueve las fechas: para registrar un pago usa “${estadoDe(s).key === 'pendiente' ? 'Activar' : 'Renovar'}”.</p>
         </div>
         <div class="dlg__foot"><div class="left"><button type="button" class="b b--danger" id="delSocio">Eliminar socio</button></div><button type="button" class="b b--ghost" data-close>Cancelar</button><button class="b">Guardar</button></div>
       </form>`;
     const f = $('#fSocio');
-    const llenar = () => {
-      const area = f.area.value, act = planById(s.plan_id);
-      const fuera = act && !planesDe(area).includes(act);
-      f.plan.innerHTML = (act ? '' : '<option value="">Sin plan</option>')
-        + (fuera ? `<option value="${act.id}">⚠ ${esc(act.nombre)} (no es de su área)</option>` : '') + planOpts(area, act?.id);
-      // Si se cambia de área, se propone el plan de la nueva; si no, se deja el que tiene
-      if (fuera && area !== s.area) f.plan.value = planesDe(area)[0].id;
-    };
-    f.area.onchange = llenar; llenar();
     f.onsubmit = async ev => {
       ev.preventDefault();
       try {
@@ -346,7 +351,7 @@
           if (tel.length !== 9) throw new Error('Revisa el celular (9 dígitos).');
           await GF.socios.setPhone(id, tel);
         }
-        await GF.socios.update(id, { nombre: f.nombre.value.trim(), area: f.area.value, plan_id: f.plan.value || null, estado: f.estado.value, fecha_vencimiento: f.fin.value || null, nota_pago: f.pago.value });
+        await GF.socios.update(id, { nombre: f.nombre.value.trim(), area: planById(f.plan.value)?.area || s.area, plan_id: f.plan.value || null, estado: f.estado.value, fecha_vencimiento: f.fin.value || null, nota_pago: f.pago.value });
         dlgSocio.close(); await reload(); render(); toast('Datos guardados');
       } catch (err) { alert(err.message); }
     };
@@ -704,10 +709,10 @@
       <div class="toolbar"><p class="small muted">Tipos de plan que vende el gimnasio. La duración se usa para calcular el vencimiento.<br/>Los planes marcados <b>“En la web”</b> son los precios que se ven en la página principal: puedes cambiar su nombre y precio, pero no eliminarlos.</p>
         <div class="toolbar__right"><button class="b" id="newPlan">+ Agregar plan</button></div></div>
       <div class="table-wrap"><table class="t" style="min-width:640px">
-        <thead><tr><th>Nombre</th><th>Área</th><th>Duración (días)</th><th>Precio (S/)</th><th></th></tr></thead>
-        <tbody>${data.planes.map(p => { const fijo = fijos.includes(p.id); return `<tr data-id="${p.id}">
+        <thead><tr><th>Nombre</th><th>Incluye</th><th>Duración (días)</th><th>Precio (S/)</th><th></th></tr></thead>
+        <tbody>${data.planes.map(p => { const fijo = fijos.includes(p.id), usado = data.socios.some(s => s.plan_id === p.id); return `<tr data-id="${p.id}">
           <td><input class="input" data-k="nombre" value="${esc(p.nombre)}" />${fijo ? '<small class="web-tag">En la web</small>' : ''}</td>
-          <td><select class="input" data-k="area" ${fijo ? 'disabled title="Plan de la web: el área no se cambia"' : ''}>${Object.entries(AREAS).map(([k, l]) => `<option value="${k}" ${p.area === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+          <td><select class="input" data-k="area" ${fijo ? 'disabled title="Plan de la web: no se cambia"' : usado ? 'disabled title="Hay socios con este plan"' : ''}>${Object.entries(AREAS).map(([k, l]) => `<option value="${k}" ${p.area === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
           <td><input class="input" data-k="dias" type="number" min="1" value="${esc(p.dias)}" ${fijo ? 'disabled title="Plan de la web: siempre 30 días"' : ''} /></td>
           <td><input class="input" data-k="precio" type="number" min="0" step="0.5" value="${esc(p.precio)}" /></td>
           <td><div class="acts"><button class="b b--sm" data-save>Guardar</button>${fijo ? '<span class="b b--ghost b--sm b--icon" title="Este plan se muestra en la web y no se puede eliminar">🔒</span>' : '<button class="b b--danger b--sm b--icon" data-del title="Eliminar">✕</button>'}</div></td>
