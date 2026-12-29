@@ -109,6 +109,7 @@
               <button class="b b--sm" data-plan="${s.id}">${e.key === 'pendiente' ? 'Activar' : 'Renovar'}</button>
               ${canWeek ? `<button class="b b--ghost b--sm" data-week="${s.id}">Ejercicios y comida</button>` : ''}
               <a class="b b--wa b--sm b--icon" title="Enviar WhatsApp" target="_blank" rel="noopener" href="${waLink(s.telefono, waMsg(s))}">${UI.waIcon}</a>
+              <button class="b b--ghost b--sm" title="Ponerle una contraseña nueva" data-clave="${s.id}">Contraseña</button>
               <button class="b b--ghost b--sm b--icon" title="Editar datos" data-edit="${s.id}">✎</button>
             </div></td></tr>`;
         }).join('')}</tbody></table></div>`
@@ -122,6 +123,7 @@
     $$('[data-plan]', v).forEach(b => b.onclick = () => openPlanDlg(b.dataset.plan));
     $$('[data-week]', v).forEach(b => b.onclick = () => openWeek(b.dataset.week));
     $$('[data-edit]', v).forEach(b => b.onclick = () => openEditSocio(b.dataset.edit));
+    $$('[data-clave]', v).forEach(b => b.onclick = () => openClave(b.dataset.clave));
   }
 
   function exportCSV() {
@@ -171,9 +173,9 @@
   }
 
   /* ---------- Nuevo socio (lo registra el entrenador) ---------- */
+  const gen = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, '0'); };
   const dlgNuevo = UI.dialog('dlgNuevo');
   function openNuevoSocio() {
-    const gen = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, '0'); };
     const clave = gen();
     dlgNuevo.innerHTML = `
       <form method="dialog" id="fNuevo">
@@ -230,6 +232,44 @@
     dlgNuevo.showModal();
   }
 
+  /* ---------- Contraseña nueva para un socio que la olvidó ----------
+     La contraseña actual está cifrada y no se puede leer: se le pone otra. */
+  const dlgClave = UI.dialog('dlgClave');
+  function openClave(id) {
+    const s = data.socios.find(x => x.id === id), clave = gen();
+    const conCelular = !s.email || GF.isPhoneEmail(s.email);
+    const usuario = conCelular ? GF.normPhone(s.telefono) : s.email;
+    dlgClave.innerHTML = `
+      <form method="dialog" id="fClave">
+        <div class="dlg__head"><h3>Contraseña · ${esc(s.nombre)}</h3><button type="button" class="x" data-close>✕</button></div>
+        <div class="dlg__body">
+          <p>Se le pondrá esta contraseña nueva. La anterior dejará de funcionar.</p>
+          <p class="clave">${clave}</p>
+          <p class="small muted">Entra con: <b>${esc(usuario)}</b></p>
+          <p class="msg" id="clMsg"></p>
+        </div>
+        <div class="dlg__foot"><button type="button" class="b b--ghost" data-close>Cancelar</button><button class="b" id="clOk">Cambiar contraseña</button></div>
+      </form>`;
+    $('#fClave').onsubmit = async ev => {
+      ev.preventDefault();
+      const msg = $('#clMsg'); $('#clOk').disabled = true; msg.className = 'msg'; msg.textContent = 'Guardando…';
+      try {
+        await GF.socios.setPassword(id, clave);
+        const texto = `Hola ${s.nombre.split(' ')[0]}, esta es tu nueva contraseña de Forever 💪\n\nIngresa aquí: ${pageUrl('cuenta.html')}\n${conCelular ? 'Celular' : 'Correo'}: ${usuario}\nContraseña: ${clave}`;
+        dlgClave.innerHTML = `
+          <div class="dlg__head"><h3>Contraseña cambiada</h3><button type="button" class="x" data-close>✕</button></div>
+          <div class="dlg__body">
+            <p><strong>${esc(s.nombre)}</strong> ya puede entrar con estos datos:</p>
+            <p class="clave">${clave}</p>
+            <p class="small muted" style="margin-bottom:16px">Entra con: <b>${esc(usuario)}</b></p>
+            <a class="b b--wa" target="_blank" rel="noopener" href="${waLink(s.telefono, texto)}">${UI.waIcon} Enviársela por WhatsApp</a>
+          </div>
+          <div class="dlg__foot"><button type="button" class="b" data-close>Listo</button></div>`;
+      } catch (err) { $('#clOk').disabled = false; msg.className = 'msg msg--err'; msg.textContent = err.message; }
+    };
+    dlgClave.showModal();
+  }
+
   /* ---------- Editar datos del socio ---------- */
   const dlgSocio = UI.dialog('dlgSocio');
   function openEditSocio(id) {
@@ -259,7 +299,13 @@
     f.onsubmit = async ev => {
       ev.preventDefault();
       try {
-        await GF.socios.update(id, { nombre: f.nombre.value.trim(), telefono: f.telefono.value.trim(), area: f.area.value, estado: f.estado.value, fecha_vencimiento: f.fin.value || null, nota_pago: f.pago.value });
+        // El celular es también el usuario con el que entra: se cambian juntos
+        const tel = GF.normPhone(f.telefono.value);
+        if (tel !== GF.normPhone(s.telefono)) {
+          if (tel.length !== 9) throw new Error('Revisa el celular (9 dígitos).');
+          await GF.socios.setPhone(id, tel);
+        }
+        await GF.socios.update(id, { nombre: f.nombre.value.trim(), area: f.area.value, estado: f.estado.value, fecha_vencimiento: f.fin.value || null, nota_pago: f.pago.value });
         dlgSocio.close(); await reload(); render(); toast('Datos guardados');
       } catch (err) { alert(err.message); }
     };

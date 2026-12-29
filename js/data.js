@@ -214,6 +214,12 @@
         db.profiles.push(p); save(); return p.id;
       },
       async update(id, patch) { requireAdmin(); const p = db.profiles.find(x => x.id === id); Object.assign(p, patch); save(); return clone(p); },
+      async setPassword() { requireAdmin(); }, // en demo no se comprueban contraseñas
+      async setPhone(id, telefono) {
+        requireAdmin(); telefono = normPhone(telefono);
+        if (db.profiles.some(x => x.id !== id && normPhone(x.telefono) === telefono)) throw new Error('Ese celular ya tiene otra cuenta.');
+        const p = db.profiles.find(x => x.id === id); p.telefono = telefono; if (isPhoneEmail(p.email)) p.email = phoneEmail(telefono); save();
+      },
       async remove(id) { requireAdmin(); del(db.profiles, id); db.semanas = db.semanas.filter(s => s.socio_id !== id); save(); },
     },
     semanas: {
@@ -244,6 +250,11 @@
   const sb = !useSupabase ? null : (() => {
     supa = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
     const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+    const rpc = async (fn, args) => {
+      const { data, error } = await supa.rpc(fn, args);
+      if (error) throw new Error(error.code === 'PGRST202' ? 'Falta activar esta función: ejecuta supabase/cuentas-admin.sql en Supabase (SQL Editor).' : error.message);
+      return data;
+    };
     const profileOf = async uid => ok(await supa.from('profiles').select('*').eq('id', uid).maybeSingle());
     const upsertRow = async (table, row) => { const r = { ...row }; if (!r.id) delete r.id; return ok(await supa.from(table).upsert(r).select().single()); };
     return {
@@ -287,13 +298,18 @@
           telefono = normPhone(telefono);
           const tmp = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'gf-alta-socio' } });
           const { data, error } = await tmp.auth.signUp({ email: phoneEmail(telefono), password, options: { data: { nombre, telefono, area } } });
-          if (error) throw new Error(/already registered|already been registered|exists/i.test(error.message) ? 'Ya existe una cuenta con ese celular.' : error.message);
-          if (!data.user || (data.user.identities && data.user.identities.length === 0)) throw new Error('Ya existe una cuenta con ese celular.');
+          const repetido = error ? /already registered|already been registered|exists/i.test(error.message) : (!data.user || (data.user.identities && data.user.identities.length === 0));
+          if (error && !repetido) throw new Error(error.message);
+          // El celular ya tiene acceso: si la cuenta quedó suelta se recupera; si es de otro socio, dice de quién.
+          if (repetido) return rpc('admin_recuperar_socio', { p_telefono: telefono, p_nombre: nombre, p_area: area, p_clave: password });
           return data.user.id;
         },
+        setPassword: (id, clave) => rpc('admin_cambiar_clave', { p_id: id, p_clave: clave }),
+        setPhone: (id, telefono) => rpc('admin_cambiar_celular', { p_id: id, p_telefono: normPhone(telefono) }),
         async list() { return ok(await supa.from('profiles').select('*').eq('rol', 'socio').order('created_at', { ascending: false })); },
         async update(id, patch) { return ok(await supa.from('profiles').update(patch).eq('id', id).select().single()); },
-        async remove(id) { ok(await supa.from('profiles').delete().eq('id', id)); },
+        // Borra también el acceso, para que el celular quede libre
+        remove: id => rpc('admin_eliminar_socio', { p_id: id }),
       },
       web: {
         async list() { return ok(await supa.from('web_media').select('*')); },
