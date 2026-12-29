@@ -329,3 +329,4 @@ dialog.dlg::backdrop{background:rgba(2,4,8,.75);backdrop-filter:blur(4px)}
 .clave{margin:14px 0 8px;font-size:34px;font-weight:700;letter-spacing:.22em;color:#F3DC9A}
 .datos{margin:14px 0;padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px var(--line);font:inherit;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
 .datos__acts{display:flex;gap:10px;flex-wrap:wrap}
+.plan-mal{color:#FFB35C}
