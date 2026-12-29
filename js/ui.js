@@ -35,7 +35,13 @@
     dialog(id, cls = '') {
       let d = document.getElementById(id);
       if (!d) { d = document.createElement('dialog'); d.id = id; d.className = 'dlg ' + cls; document.body.appendChild(d); }
-      d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+      // d.guard (opcional): evita cerrar sin querer una ventana con datos que no se pueden volver a ver
+      d.addEventListener('click', e => {
+        const x = e.target.closest('[data-close]');
+        if (d.guard ? x && d.guard() : x || e.target === d) d.close();
+      });
+      d.addEventListener('cancel', e => { if (d.guard && !d.guard()) e.preventDefault(); });
+      d.addEventListener('close', () => { d.guard = null; });
       return d;
     },
     weekLabel(mondayIso) {

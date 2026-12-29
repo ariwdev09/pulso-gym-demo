@@ -108,8 +108,8 @@
             <td><div class="acts">
               <button class="b b--sm" data-plan="${s.id}">${e.key === 'pendiente' ? 'Activar' : 'Renovar'}</button>
               ${canWeek ? `<button class="b b--ghost b--sm" data-week="${s.id}">Ejercicios y comida</button>` : ''}
-              <a class="b b--wa b--sm b--icon" title="Enviar WhatsApp" target="_blank" rel="noopener" href="${waLink(s.telefono, waMsg(s))}">${UI.waIcon}</a>
-              <button class="b b--ghost b--sm" title="Ponerle una contraseña nueva" data-clave="${s.id}">Contraseña</button>
+              <a class="b b--wa b--sm b--icon" title="Escribirle por WhatsApp (no incluye la contraseña)" target="_blank" rel="noopener" href="${waLink(s.telefono, waMsg(s))}">${UI.waIcon}</a>
+              <button class="b b--ghost b--sm" title="Darle una contraseña nueva y enviársela" data-clave="${s.id}">Contraseña</button>
               <button class="b b--ghost b--sm b--icon" title="Editar datos" data-edit="${s.id}">✎</button>
             </div></td></tr>`;
         }).join('')}</tbody></table></div>`
@@ -174,6 +174,30 @@
 
   /* ---------- Nuevo socio (lo registra el entrenador) ---------- */
   const gen = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, '0'); };
+  // Ventana final con el usuario y la contraseña: se envían por WhatsApp o se copian.
+  // No se cierra por accidente, porque la contraseña no se puede volver a ver.
+  function showDatos(dlg, { titulo, intro, tel, texto }) {
+    let entregado = false;
+    dlg.innerHTML = `
+      <div class="dlg__head"><h3>${esc(titulo)}</h3><button type="button" class="x" data-close>✕</button></div>
+      <div class="dlg__body">
+        <p>${intro}</p>
+        <pre class="datos" id="datosTxt">${esc(texto)}</pre>
+        <div class="datos__acts">
+          <a class="b b--wa" target="_blank" rel="noopener" href="${waLink(tel, texto)}">${UI.waIcon} Enviar por WhatsApp</a>
+          <button type="button" class="b b--ghost" data-copy>Copiar mensaje</button>
+        </div>
+        <p class="small muted" style="margin-top:14px">Si WhatsApp se abre sin el mensaje, pulsa “Copiar mensaje” y pégalo en el chat. Si lo pierdes, <b>no elimines al socio</b>: usa el botón “Contraseña” de la lista para darle otra.</p>
+      </div>
+      <div class="dlg__foot"><button type="button" class="b" data-close>Listo</button></div>`;
+    dlg.guard = () => entregado || confirm('Todavía no enviaste ni copiaste la contraseña, y no se podrá volver a ver. ¿Cerrar de todos modos?');
+    $('.b--wa', dlg).onclick = () => { entregado = true; };
+    $('[data-copy]', dlg).onclick = async e => {
+      const b = e.currentTarget;
+      try { await navigator.clipboard.writeText(texto); entregado = true; b.textContent = 'Copiado ✓'; }
+      catch (err) { getSelection().selectAllChildren($('#datosTxt', dlg)); b.textContent = 'Mantén pulsado el texto y copia'; }
+    };
+  }
   const dlgNuevo = UI.dialog('dlgNuevo');
   function openNuevoSocio() {
     const clave = gen();
@@ -204,6 +228,7 @@
     const calc = () => { const p = planById(f.plan.value); $('#nvFechas').hidden = $('#nvPago').hidden = !p; if (p && f.inicio.value) f.fin.value = D.iso(D.add(D.parse(f.inicio.value), p.dias - 1)); };
     f.plan.onchange = calc; f.inicio.onchange = calc;
     $('#nvGen').onclick = () => { f.password.value = gen(); };
+    let creado = null; // si la cuenta se creó pero falló el plan, al reintentar no se vuelve a crear
     f.onsubmit = async ev => {
       ev.preventDefault();
       const nombre = f.nombre.value.trim(), tel = GF.normPhone(f.telefono.value), pw = f.password.value.trim();
@@ -211,22 +236,20 @@
       if (!nombre) return fail('Escribe el nombre.');
       if (tel.length !== 9) return fail('Revisa el celular (9 dígitos).');
       if (!/^\d{6}$/.test(pw)) return fail('La contraseña debe ser de 6 números.');
+      const p = planById(f.plan.value);
+      if (p && (!f.inicio.value || !f.fin.value)) return fail('Completa las fechas del plan.');
       $('#nvOk').disabled = true; msg.className = 'msg'; msg.textContent = 'Creando…';
       try {
-        const id = await GF.socios.create({ nombre, telefono: tel, password: pw, area: f.area.value });
-        const p = planById(f.plan.value);
+        if (!creado) {
+          creado = await GF.socios.create({ nombre, telefono: tel, password: pw, area: f.area.value });
+          f.telefono.readOnly = true; $('#nvGen').disabled = true;
+        }
+        const id = creado;
         if (p) await GF.socios.update(id, { estado: 'activo', plan_id: p.id, fecha_inicio: f.inicio.value, fecha_vencimiento: f.fin.value, nota_pago: f.pago.value || '' });
         await reload(); render();
         const texto = `Hola ${nombre.split(' ')[0]}, ya tienes tu cuenta en Forever 💪\n\nIngresa aquí: ${pageUrl('cuenta.html')}\nCelular: ${tel}\nContraseña: ${pw}\n\nAhí verás tu rutina y alimentación de cada semana.`;
-        dlgNuevo.innerHTML = `
-          <div class="dlg__head"><h3>Socio creado</h3><button type="button" class="x" data-close>✕</button></div>
-          <div class="dlg__body">
-            <p><strong>${esc(nombre)}</strong> ya tiene su cuenta${p ? ` y está activo hasta el ${fmtD(f.fin.value)}` : ' (pendiente de activar)'}.</p>
-            <p class="small muted" style="margin:10px 0 16px">Celular: <b>${esc(tel)}</b> · Contraseña: <b>${esc(pw)}</b></p>
-            <a class="b b--wa" target="_blank" rel="noopener" href="${waLink(tel, texto)}">${UI.waIcon} Enviarle sus datos por WhatsApp</a>
-          </div>
-          <div class="dlg__foot"><button type="button" class="b" data-close>Listo</button></div>`;
-        $$('[data-close]', dlgNuevo).forEach(b => b.onclick = () => dlgNuevo.close());
+        showDatos(dlgNuevo, { titulo: 'Socio creado', tel, texto,
+          intro: `<strong>${esc(nombre)}</strong> ya tiene su cuenta${p ? ` y está activo hasta el ${fmtD(f.fin.value)}` : ' (pendiente de activar)'}. Envíale estos datos:` });
       } catch (err) { $('#nvOk').disabled = false; fail(err.message); }
     };
     dlgNuevo.showModal();
@@ -256,15 +279,8 @@
       try {
         await GF.socios.setPassword(id, clave);
         const texto = `Hola ${s.nombre.split(' ')[0]}, esta es tu nueva contraseña de Forever 💪\n\nIngresa aquí: ${pageUrl('cuenta.html')}\n${conCelular ? 'Celular' : 'Correo'}: ${usuario}\nContraseña: ${clave}`;
-        dlgClave.innerHTML = `
-          <div class="dlg__head"><h3>Contraseña cambiada</h3><button type="button" class="x" data-close>✕</button></div>
-          <div class="dlg__body">
-            <p><strong>${esc(s.nombre)}</strong> ya puede entrar con estos datos:</p>
-            <p class="clave">${clave}</p>
-            <p class="small muted" style="margin-bottom:16px">Entra con: <b>${esc(usuario)}</b></p>
-            <a class="b b--wa" target="_blank" rel="noopener" href="${waLink(s.telefono, texto)}">${UI.waIcon} Enviársela por WhatsApp</a>
-          </div>
-          <div class="dlg__foot"><button type="button" class="b" data-close>Listo</button></div>`;
+        showDatos(dlgClave, { titulo: 'Contraseña cambiada', tel: s.telefono, texto,
+          intro: `<strong>${esc(s.nombre)}</strong> ya puede entrar con estos datos. Envíaselos:` });
       } catch (err) { $('#clOk').disabled = false; msg.className = 'msg msg--err'; msg.textContent = err.message; }
     };
     dlgClave.showModal();

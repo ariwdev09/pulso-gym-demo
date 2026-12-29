@@ -61,7 +61,7 @@
 
   /* ---------- WhatsApp (envío manual: abre WhatsApp con el texto listo) ---------- */
   const waNumber = tel => { let n = String(tel || '').replace(/\D/g, ''); if (n.length === 9) n = '51' + n; return n; };
-  const waLink = (tel, text) => `https://wa.me/${waNumber(tel)}${text ? '?text=' + encodeURIComponent(text) : ''}`;
+  const waLink = (tel, text) => `https://api.whatsapp.com/send?phone=${waNumber(tel)}${text ? '&text=' + encodeURIComponent(text) : ''}`; // directo: el atajo wa.me estropea los emojis
   // Los socios entran con su celular: por dentro se guarda como un "correo interno"
   // (51 + 9 dígitos @socios.forevergymoroya.com). Nunca se le envía nada.
   const PHONE_DOMAIN = 'socios.forevergymoroya.com';
