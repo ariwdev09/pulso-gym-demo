@@ -214,7 +214,8 @@
         db.profiles.push(p); save(); return p.id;
       },
       async update(id, patch) { requireAdmin(); const p = db.profiles.find(x => x.id === id); Object.assign(p, patch); save(); return clone(p); },
-      async setPassword() { requireAdmin(); }, // en demo no se comprueban contraseñas
+      async setPassword(id, clave) { requireAdmin(); db.profiles.find(x => x.id === id).clave = clave; save(); },
+      async getPassword(id) { requireAdmin(); return db.profiles.find(x => x.id === id).clave || null; },
       async setPhone(id, telefono) {
         requireAdmin(); telefono = normPhone(telefono);
         if (db.profiles.some(x => x.id !== id && normPhone(x.telefono) === telefono)) throw new Error('Ese celular ya tiene otra cuenta.');
@@ -252,7 +253,7 @@
     const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
     const rpc = async (fn, args) => {
       const { data, error } = await supa.rpc(fn, args);
-      if (error) throw new Error(error.code === 'PGRST202' ? 'Falta activar esta función: ejecuta supabase/cuentas-admin.sql en Supabase (SQL Editor).' : error.message);
+      if (error) throw new Error(error.code === 'PGRST202' ? 'Falta activar esta función: ejecuta supabase/cuentas-admin.sql y supabase/ver-claves.sql en Supabase (SQL Editor).' : error.message);
       return data;
     };
     const profileOf = async uid => ok(await supa.from('profiles').select('*').eq('id', uid).maybeSingle());
@@ -304,7 +305,8 @@
           if (repetido) return rpc('admin_recuperar_socio', { p_telefono: telefono, p_nombre: nombre, p_area: area, p_clave: password });
           return data.user.id;
         },
-        setPassword: (id, clave) => rpc('admin_cambiar_clave', { p_id: id, p_clave: clave }),
+        setPassword: (id, clave) => rpc('admin_cambiar_clave', { p_id: id, p_clave: clave }), // también la guarda para poder verla
+        getPassword: id => rpc('admin_ver_clave', { p_id: id }),
         setPhone: (id, telefono) => rpc('admin_cambiar_celular', { p_id: id, p_telefono: normPhone(telefono) }),
         async list() { return ok(await supa.from('profiles').select('*').eq('rol', 'socio').order('created_at', { ascending: false })); },
         async update(id, patch) { return ok(await supa.from('profiles').update(patch).eq('id', id).select().single()); },

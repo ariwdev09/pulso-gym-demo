@@ -109,7 +109,7 @@
               <button class="b b--sm" data-plan="${s.id}">${e.key === 'pendiente' ? 'Activar' : 'Renovar'}</button>
               ${canWeek ? `<button class="b b--ghost b--sm" data-week="${s.id}">Ejercicios y comida</button>` : ''}
               <a class="b b--wa b--sm b--icon" title="Escribirle por WhatsApp (no incluye la contraseña)" target="_blank" rel="noopener" href="${waLink(s.telefono, waMsg(s))}">${UI.waIcon}</a>
-              <button class="b b--ghost b--sm" title="Darle una contraseña nueva y enviársela" data-clave="${s.id}">Contraseña</button>
+              <button class="b b--ghost b--sm" title="Ver su contraseña y enviársela" data-clave="${s.id}">Contraseña</button>
               <button class="b b--ghost b--sm b--icon" title="Editar datos" data-edit="${s.id}">✎</button>
             </div></td></tr>`;
         }).join('')}</tbody></table></div>`
@@ -175,26 +175,25 @@
   /* ---------- Nuevo socio (lo registra el entrenador) ---------- */
   const gen = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, '0'); };
   // Ventana final con el usuario y la contraseña: se envían por WhatsApp o se copian.
-  // No se cierra por accidente, porque la contraseña no se puede volver a ver.
-  function showDatos(dlg, { titulo, intro, tel, texto }) {
-    let entregado = false;
+  // Se puede volver a abrir cuando haga falta con el botón "Contraseña" de la lista.
+  function showDatos(dlg, { titulo, intro, tel, texto, clave, onOtra }) {
     dlg.innerHTML = `
       <div class="dlg__head"><h3>${esc(titulo)}</h3><button type="button" class="x" data-close>✕</button></div>
       <div class="dlg__body">
         <p>${intro}</p>
+        <p class="clave">${esc(clave)}</p>
         <pre class="datos" id="datosTxt">${esc(texto)}</pre>
         <div class="datos__acts">
           <a class="b b--wa" target="_blank" rel="noopener" href="${waLink(tel, texto)}">${UI.waIcon} Enviar por WhatsApp</a>
           <button type="button" class="b b--ghost" data-copy>Copiar mensaje</button>
         </div>
-        <p class="small muted" style="margin-top:14px">Si WhatsApp se abre sin el mensaje, pulsa “Copiar mensaje” y pégalo en el chat. Si lo pierdes, <b>no elimines al socio</b>: usa el botón “Contraseña” de la lista para darle otra.</p>
+        <p class="small muted" style="margin-top:14px">Si WhatsApp se abre sin el mensaje, pulsa “Copiar mensaje” y pégalo en el chat. Puedes volver a ver estos datos cuando quieras con el botón “Contraseña” de la lista.</p>
       </div>
-      <div class="dlg__foot"><button type="button" class="b" data-close>Listo</button></div>`;
-    dlg.guard = () => entregado || confirm('Todavía no enviaste ni copiaste la contraseña, y no se podrá volver a ver. ¿Cerrar de todos modos?');
-    $('.b--wa', dlg).onclick = () => { entregado = true; };
+      <div class="dlg__foot">${onOtra ? '<div class="left"><button type="button" class="b b--ghost" data-otra>Cambiar por otra</button></div>' : ''}<button type="button" class="b" data-close>Listo</button></div>`;
+    if (onOtra) $('[data-otra]', dlg).onclick = onOtra;
     $('[data-copy]', dlg).onclick = async e => {
       const b = e.currentTarget;
-      try { await navigator.clipboard.writeText(texto); entregado = true; b.textContent = 'Copiado ✓'; }
+      try { await navigator.clipboard.writeText(texto); b.textContent = 'Copiado ✓'; }
       catch (err) { getSelection().selectAllChildren($('#datosTxt', dlg)); b.textContent = 'Mantén pulsado el texto y copia'; }
     };
   }
@@ -245,45 +244,56 @@
           f.telefono.readOnly = true; $('#nvGen').disabled = true;
         }
         const id = creado;
+        await GF.socios.setPassword(id, pw); // la deja guardada para poder verla después
         if (p) await GF.socios.update(id, { estado: 'activo', plan_id: p.id, fecha_inicio: f.inicio.value, fecha_vencimiento: f.fin.value, nota_pago: f.pago.value || '' });
         await reload(); render();
         const texto = `Hola ${nombre.split(' ')[0]}, ya tienes tu cuenta en Forever 💪\n\nIngresa aquí: ${pageUrl('cuenta.html')}\nCelular: ${tel}\nContraseña: ${pw}\n\nAhí verás tu rutina y alimentación de cada semana.`;
-        showDatos(dlgNuevo, { titulo: 'Socio creado', tel, texto,
+        showDatos(dlgNuevo, { titulo: 'Socio creado', tel, texto, clave: pw,
           intro: `<strong>${esc(nombre)}</strong> ya tiene su cuenta${p ? ` y está activo hasta el ${fmtD(f.fin.value)}` : ' (pendiente de activar)'}. Envíale estos datos:` });
       } catch (err) { $('#nvOk').disabled = false; fail(err.message); }
     };
     dlgNuevo.showModal();
   }
 
-  /* ---------- Contraseña nueva para un socio que la olvidó ----------
-     La contraseña actual está cifrada y no se puede leer: se le pone otra. */
+  /* ---------- Contraseña del socio: verla y enviársela ----------
+     Solo se cambia si el administrador lo pide. */
   const dlgClave = UI.dialog('dlgClave');
-  function openClave(id) {
-    const s = data.socios.find(x => x.id === id), clave = gen();
+  async function openClave(id) {
+    const s = data.socios.find(x => x.id === id);
     const conCelular = !s.email || GF.isPhoneEmail(s.email);
     const usuario = conCelular ? GF.normPhone(s.telefono) : s.email;
-    dlgClave.innerHTML = `
-      <form method="dialog" id="fClave">
-        <div class="dlg__head"><h3>Contraseña · ${esc(s.nombre)}</h3><button type="button" class="x" data-close>✕</button></div>
-        <div class="dlg__body">
-          <p>Se le pondrá esta contraseña nueva. La anterior dejará de funcionar.</p>
-          <p class="clave">${clave}</p>
-          <p class="small muted">Entra con: <b>${esc(usuario)}</b></p>
-          <p class="msg" id="clMsg"></p>
-        </div>
-        <div class="dlg__foot"><button type="button" class="b b--ghost" data-close>Cancelar</button><button class="b" id="clOk">Cambiar contraseña</button></div>
-      </form>`;
-    $('#fClave').onsubmit = async ev => {
-      ev.preventDefault();
-      const msg = $('#clMsg'); $('#clOk').disabled = true; msg.className = 'msg'; msg.textContent = 'Guardando…';
-      try {
-        await GF.socios.setPassword(id, clave);
-        const texto = `Hola ${s.nombre.split(' ')[0]}, esta es tu nueva contraseña de Forever 💪\n\nIngresa aquí: ${pageUrl('cuenta.html')}\n${conCelular ? 'Celular' : 'Correo'}: ${usuario}\nContraseña: ${clave}`;
-        showDatos(dlgClave, { titulo: 'Contraseña cambiada', tel: s.telefono, texto,
-          intro: `<strong>${esc(s.nombre)}</strong> ya puede entrar con estos datos. Envíaselos:` });
-      } catch (err) { $('#clOk').disabled = false; msg.className = 'msg msg--err'; msg.textContent = err.message; }
+    const ver = (clave, titulo) => showDatos(dlgClave, {
+      titulo, tel: s.telefono, clave, onOtra: () => cambiar(true),
+      intro: `<strong>${esc(s.nombre)}</strong> entra con <b>${esc(usuario)}</b> y esta contraseña:`,
+      texto: `Hola ${s.nombre.split(' ')[0]}, estos son tus datos para entrar a Forever 💪\n\nIngresa aquí: ${pageUrl('cuenta.html')}\n${conCelular ? 'Celular' : 'Correo'}: ${usuario}\nContraseña: ${clave}`,
+    });
+    const cambiar = (guardada) => {
+      dlgClave.innerHTML = `
+        <form method="dialog" id="fClave">
+          <div class="dlg__head"><h3>Contraseña · ${esc(s.nombre)}</h3><button type="button" class="x" data-close>✕</button></div>
+          <div class="dlg__body">
+            <p>${guardada ? 'Se le pondrá esta contraseña y la anterior dejará de funcionar.' : 'La contraseña de este socio se creó antes de que el panel las guardara, así que no se puede mostrar. <b>Si la tienes en tu WhatsApp, escríbela aquí</b> y seguirá siendo la misma. Si no, deja la que aparece y se le pondrá esa.'}</p>
+            <label class="field" style="margin-top:16px"><span>Contraseña (6 números)</span><input class="input" name="clave" value="${gen()}" inputmode="numeric" maxlength="6" autocomplete="off" style="letter-spacing:.2em;font-weight:600" /></label>
+            <p class="msg" id="clMsg"></p>
+          </div>
+          <div class="dlg__foot"><button type="button" class="b b--ghost" data-close>Cancelar</button><button class="b" id="clOk">Guardar contraseña</button></div>
+        </form>`;
+      const f = $('#fClave');
+      f.onsubmit = async ev => {
+        ev.preventDefault();
+        const msg = $('#clMsg'), clave = f.clave.value.trim();
+        const fail = m => { msg.className = 'msg msg--err'; msg.textContent = m; };
+        if (!/^\d{6}$/.test(clave)) return fail('La contraseña debe ser de 6 números.');
+        $('#clOk').disabled = true; msg.className = 'msg'; msg.textContent = 'Guardando…';
+        try { await GF.socios.setPassword(id, clave); ver(clave, 'Contraseña guardada'); }
+        catch (err) { $('#clOk').disabled = false; fail(err.message); }
+      };
     };
-    dlgClave.showModal();
+    try {
+      const clave = await GF.socios.getPassword(id);
+      if (clave) ver(clave, 'Contraseña'); else cambiar(false);
+      dlgClave.showModal();
+    } catch (err) { alert(err.message); }
   }
 
   /* ---------- Editar datos del socio ---------- */
